@@ -1,0 +1,29 @@
+package com.heben.zen.tutor;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Configuration
+public class TutorConfig {
+    private BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
+    @Bean
+    CommandLineRunner addingTutors(TutorRepository repository) {
+        return args -> {
+            Tutor tutor1 = new Tutor(
+                    "John",
+                    "Doe",
+                    "12412412421",
+                    "das@mail.com",
+                    bCryptPasswordEncoder.encode("password"),
+                    LocalDate.of(1990, 10, 5),
+                    TutorRole.TUTOR
+            );
+            repository.save(tutor1);
+        };
+    }
+}

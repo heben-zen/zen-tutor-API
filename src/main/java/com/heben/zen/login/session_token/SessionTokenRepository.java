@@ -17,4 +17,6 @@ public interface SessionTokenRepository extends JpaRepository<SessionToken, Long
     @Query(value = "SELECT expired FROM session_token WHERE username = ? AND token = ?", nativeQuery = true)
     boolean isSessionTokenExpired(String username, String token);
 
+    @Query(value = "DELETE FROM session_token WHERE username = ? AND token = ?", nativeQuery = true)
+    void deleteSessionToken(String username, String token);
 }

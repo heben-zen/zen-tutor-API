@@ -4,7 +4,6 @@ public interface RegistrationService {
 
 //    Response registerTutor(RegistrationRequest request);
 
-    String confirm(String token);
-
+    String confirmRegistrationToken(String token);
 
 }

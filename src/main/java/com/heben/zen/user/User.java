@@ -1,4 +1,4 @@
-package com.heben.zen.customer;
+package com.heben.zen.user;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,7 +13,7 @@ import java.util.Date;
 
 @Entity
 @Table(name="\"user\"")
-public class Customer implements UserDetails {
+public class User implements UserDetails {
     @Id
     @SequenceGenerator(
             name="user_sequence",
@@ -34,11 +34,11 @@ public class Customer implements UserDetails {
     private Date last_update;
     private String password;
     @Enumerated(EnumType.STRING)
-    private CustomerRole customerRole = CustomerRole.USER;
+    private UserRole userRole = UserRole.USER;
     private Boolean locked = false;
     private Boolean enabled = false;
 
-    public Customer(String name, String surname, String phone_number, String email, LocalDate birth_date, String password, CustomerRole customerRole) {
+    public User(String name, String surname, String phone_number, String email, LocalDate birth_date, String password, UserRole userRole) {
         this.name = name;
         this.surname = surname;
         this.phone_number = phone_number;
@@ -47,10 +47,23 @@ public class Customer implements UserDetails {
         this.creation_date = new Date();
         this.last_update = new Date();
         this.password = password;
-        this.customerRole = customerRole;
+        this.userRole = userRole;
     }
 
-    public Customer() {
+    public User(String name, String surname, String phone_number, String email, LocalDate birth_date, String password, UserRole userRole, boolean enabled) {
+        this.name = name;
+        this.surname = surname;
+        this.phone_number = phone_number;
+        this.email = email;
+        this.birth_date = birth_date;
+        this.creation_date = new Date();
+        this.last_update = new Date();
+        this.password = password;
+        this.userRole = userRole;
+        this.enabled = enabled;
+    }
+
+    public User() {
 
     }
 
@@ -136,8 +149,8 @@ public class Customer implements UserDetails {
         return Period.between(this.birth_date, LocalDate.now()).getYears();
     }
 
-    public void setUserRole(CustomerRole customerRole) {
-        this.customerRole = customerRole;
+    public void setUserRole(UserRole userRole) {
+        this.userRole = userRole;
     }
 
     public void setLocked(Boolean locked) {
@@ -150,7 +163,7 @@ public class Customer implements UserDetails {
 
     @Override
      public Collection<? extends GrantedAuthority> getAuthorities() {
-         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(customerRole.name());
+         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(userRole.name());
          return Collections.singletonList(authority);
      }
 

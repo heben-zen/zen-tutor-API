@@ -16,7 +16,7 @@ public class SessionTokenService {
     public SessionToken generateNewToken(String username){
         SessionToken sessionToken = new SessionToken(username, UUID.randomUUID().toString());
         sessionTokenRepository.save(sessionToken);
-        return  sessionToken;
+        return sessionToken;
     }
 
     public boolean isSessionTokenExpired(String username, String token){
@@ -26,4 +26,7 @@ public class SessionTokenService {
         return sessionTokenRepository.findSessionToken(username, token);
     }
 
+    public void deleteSessionToken(String username, String token) {
+        sessionTokenRepository.deleteSessionToken(username, token);
+    }
 }

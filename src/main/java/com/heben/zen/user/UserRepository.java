@@ -1,4 +1,4 @@
-package com.heben.zen.customer;
+package com.heben.zen.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -10,13 +10,13 @@ import java.util.Optional;
 
 @Repository
 @Transactional(readOnly = true)
-public interface CustomerRepository extends JpaRepository<Customer, Long> {
+public interface UserRepository extends JpaRepository<User, Long> {
 
-    @Query("SELECT u FROM Customer u WHERE u.email = ?1")
-    Optional<Customer> findUserByEmail(String email);
+    @Query("SELECT u FROM User u WHERE u.email = ?1")
+    Optional<User> findUserByEmail(String email);
 
     @Transactional
     @Modifying
-    @Query("UPDATE Customer u SET u.enabled = true WHERE  u.email = ?1")
+    @Query("UPDATE User u SET u.enabled = true WHERE  u.email = ?1")
     int enableUser(String email);
 }

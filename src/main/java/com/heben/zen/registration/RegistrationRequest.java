@@ -1,7 +1,5 @@
 package com.heben.zen.registration;
 
-import com.heben.zen.customer.CustomerRole;
-
 import java.time.LocalDate;
 
 public abstract class RegistrationRequest {

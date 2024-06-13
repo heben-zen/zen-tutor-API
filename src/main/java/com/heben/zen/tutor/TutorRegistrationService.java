@@ -1,11 +1,7 @@
 package com.heben.zen.tutor;
 
-import com.heben.zen.customer.Customer;
-import com.heben.zen.customer.CustomerService;
-import com.heben.zen.registration.RegistrationRequest;
 import com.heben.zen.registration.RegistrationService;
 import com.heben.zen.registration.TutorRegistrationRequest;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.heben.zen.email.EmailSender;
 import com.heben.zen.email.EmailService;
@@ -14,6 +10,7 @@ import com.heben.zen.registration.token.ConfirmationToken;
 import com.heben.zen.email.EmailValidator;
 import org.springframework.transaction.annotation.Transactional;
 import com.heben.zen.security.Response;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.LocalDateTime;
 
@@ -24,8 +21,6 @@ public class TutorRegistrationService implements RegistrationService {
     private final ConfirmationTokenService confirmationTokenService;
     private final EmailSender emailSender;
     private final EmailService emailService;
-    @Value("${host}")
-    private String domain;
 
     public TutorRegistrationService(EmailValidator emailValidator,
                                     ConfirmationTokenService confirmationTokenService,
@@ -39,6 +34,7 @@ public class TutorRegistrationService implements RegistrationService {
     }
 
     public Response registerTutor(TutorRegistrationRequest request) {
+        String homeURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         boolean valid_email = emailValidator.test(request.getEmail());
         if (!valid_email) throw new IllegalArgumentException("email not valid");
         String token = tutorService.addNewTutor(new Tutor(
@@ -50,7 +46,7 @@ public class TutorRegistrationService implements RegistrationService {
                 request.getBirth_date(),
                 request.getUserRole()
         ));
-        String link = "http://" + domain + ":8080/api/v1/registration/confirm?token=" + token;
+        String link = homeURL + "/api/v1/tutors/register/confirm?token=" + token;
         emailSender.send("Confirm your Zen account as a tutor",
                 request.getEmail(),
                 emailService.buildRegistrationConfirmationEmail(request.getName(),
@@ -60,7 +56,7 @@ public class TutorRegistrationService implements RegistrationService {
 
     @Override
     @Transactional
-    public String confirm(String token){
+    public String confirmRegistrationToken(String token){
         ConfirmationToken confirmationToken = confirmationTokenService.getToken(token)
                 .orElseThrow(()-> new IllegalArgumentException("Token not found"));
         if (confirmationToken.getConfirmedAt() != null) throw new IllegalStateException("Email already confirmed.");
@@ -76,6 +72,6 @@ public class TutorRegistrationService implements RegistrationService {
         - Success
         - Status
          */
-        return "confirmed";
+        return "Email confirmed";
     }
 }

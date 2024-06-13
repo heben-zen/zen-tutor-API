@@ -1,8 +1,7 @@
 package com.heben.zen.registration.token;
 
-import com.heben.zen.customer.Customer;
+import com.heben.zen.user.User;
 import com.heben.zen.tutor.Tutor;
-import org.springframework.lang.Nullable;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
@@ -29,21 +28,19 @@ public class ConfirmationToken {
     private LocalDateTime confirmedAt;
     @ManyToOne(fetch = FetchType.LAZY) // LAZY tells hibernate to only fetch when using the related entity
     @JoinColumn(
-            nullable = true,
-            name = "customer_id"
+            name = "user_id"
     )
-    private Customer customer;
+    private User user;
     @ManyToOne(fetch = FetchType.LAZY) // LAZY tells hibernate to only fetch when using the related entity
     @JoinColumn(
-            nullable = true,
             name = "tutor_id"
     )
     private Tutor tutor;
-    public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, Customer customer) {
+    public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, User user) {
         this.token = token;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
-        this.customer = customer;
+        this.user = user;
     }
 
     public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, Tutor tutor) {
@@ -65,16 +62,12 @@ public class ConfirmationToken {
         return confirmedAt;
     }
 
-    public void setConfirmedAt(LocalDateTime confirmedAt) {
-        this.confirmedAt = confirmedAt;
-    }
-
     public LocalDateTime getExpiresAt() {
         return expiresAt;
     }
 
-    public Customer getCustomer() {
-        return customer;
+    public User getUser() {
+        return user;
     }
     public Tutor getTutor() {
         return tutor;

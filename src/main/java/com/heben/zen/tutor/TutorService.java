@@ -25,7 +25,7 @@ public class TutorService implements UserDetailsService {
 
     }
     public void logInTutor(Tutor tutor) {
-
+        // TODO: implement logInTutor instead of having a separate class "TutorRegistrationService"
     }
     public Tutor getTutor(String tutorEmail) {
         return tutorRepository.findTutorByEmail(tutorEmail).orElseThrow(() -> new IllegalStateException("tutor with email " + tutorEmail + " does not exists"));

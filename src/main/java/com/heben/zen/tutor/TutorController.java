@@ -1,7 +1,6 @@
 package com.heben.zen.tutor;
 
 import com.heben.zen.login.LogInController;
-import com.heben.zen.login.LogInService;
 import com.heben.zen.login.LogInRequest;
 import com.heben.zen.login.LogInResponse;
 import com.heben.zen.registration.TutorRegistrationRequest;
@@ -38,9 +37,19 @@ public class TutorController implements LogInController{
         }
     }
 
+    @DeleteMapping("/logout")
+    public Response logOut(@RequestParam String username, @RequestParam String token){
+        return tutorLogInService.logOut(username, token);
+    }
+
     @PostMapping(path = "/register")
     public Response registerNewTutor(@RequestBody TutorRegistrationRequest request){
         return tutorRegistrationService.registerTutor(request);
+    }
+
+    @GetMapping("/register/confirm")
+    public String confirmRegistrationToken(@RequestParam String token) {
+        return tutorRegistrationService.confirmRegistrationToken(token);
     }
 
     @DeleteMapping(path = "{tutorId}")

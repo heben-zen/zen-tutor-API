@@ -1,9 +1,7 @@
 package com.heben.zen.tutor;
 
-import com.heben.zen.customer.CustomerService;
 import com.heben.zen.login.LogInRequest;
 import com.heben.zen.login.LogInResponse;
-import com.heben.zen.login.LogInService;
 import com.heben.zen.login.session_token.ContinueSessionRequest;
 import com.heben.zen.login.session_token.SessionToken;
 import com.heben.zen.login.session_token.SessionTokenService;
@@ -17,15 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
-public class TutorLoginService extends LogInService {
+public class TutorLoginService {
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
-    private final CustomerService customerService;
     private final TutorService tutorService;
     private final SessionTokenService sessionTokenService;
 
-    public TutorLoginService(BCryptPasswordEncoder bCryptPasswordEncoder, CustomerService customerService, TutorService tutorService, SessionTokenService sessionTokenService) {
+    public TutorLoginService(BCryptPasswordEncoder bCryptPasswordEncoder, TutorService tutorService, SessionTokenService sessionTokenService) {
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
-        this.customerService = customerService;
         this.tutorService = tutorService;
         this.sessionTokenService = sessionTokenService;
     }
@@ -65,9 +61,14 @@ public class TutorLoginService extends LogInService {
         return new Response((short) 200, null, "Success", true );
     }
 
-    public void logOut(String username){
-        // TODO: Implement logout
-//        sessionTokenService.deleteSessionToken(username);
+    public Response logOut(String username, String token){
+        // TODO: Maybe only delete the token for the user - not all tokens
+        try {
+            sessionTokenService.deleteSessionToken(username, token);
+        } catch (Exception e){
+            return new Response((short) 400, null, e.toString(), false);
+        }
+        return new Response((short) 200, null, "Success", true);
     }
 
     @Transactional

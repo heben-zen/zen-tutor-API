@@ -8,7 +8,6 @@ import com.heben.zen.security.Response;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-@CrossOrigin(origins = "https://zentutor.ca")
 @RestController
 @RequestMapping("api/v1/tutors")
 public class TutorController implements LogInController{

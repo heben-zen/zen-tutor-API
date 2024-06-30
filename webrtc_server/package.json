@@ -1,0 +1,15 @@
+{
+  "name": "lesson_space_webrtc",
+  "version": "1.0.0",
+  "main": "lesson_space_webrtc.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node lesson_space_webrtc.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "ws": "^8.17.0"
+  }
+}

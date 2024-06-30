@@ -15,7 +15,7 @@ services:
 
   api:
     container_name: api
-    image: fredude/zen-api:2.0
+    image: fredude/zen-api:2.2
     restart: always
     depends_on:
       - postgres-db
@@ -53,6 +53,16 @@ services:
     ports:
       - "1080:1080"
       - "1025:1025"
+
+  lesson-space-webrtc:
+    container_name: lesson-space-webrtc
+    image: fredude/zen-lesson-space-webrtc:1.0
+    restart: always
+    ports:
+      - "8081:8081"
+#    networks:
+#      server-net:
+#        ipv4_address:
 
 volumes:
   postgres-data:

@@ -1,6 +1,6 @@
 package com.heben.zen.user;
 
-public enum UserRole {
+public enum StudentRole {
     USER,
     ADMIN
 }

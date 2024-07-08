@@ -9,30 +9,30 @@ import java.util.List;
 
 @RestController
 @RequestMapping("api/v1/users")
-public class UserController {
-    private final UserService userService;
-    public UserController(UserService userService){
-        this.userService = userService;
+public class StudentController {
+    private final StudentService studentService;
+    public StudentController(StudentService studentService){
+        this.studentService = studentService;
     }
 
     @GetMapping
-    public List<User> getUsers(){
-        return userService.getUsers();
+    public List<Student> getUsers(){
+        return studentService.getUsers();
     }
 
     @PostMapping("/register")
     public Response registerUser(@RequestBody StudentRegistrationRequest request){
-        return userService.registerStudent(request);
+        return studentService.registerStudent(request);
     }
 
     @PostMapping("/login")
     public Response logInUser(@RequestBody LogInRequest request) {
-        return userService.logInUser(request);
+        return studentService.logInUser(request);
     }
 
     @GetMapping("/register/confirm")
     public String confirmRegistrationToken(@RequestParam String token) {
-        return userService.confirmRegistrationToken(token);
+        return studentService.confirmRegistrationToken(token);
     }
 
 }

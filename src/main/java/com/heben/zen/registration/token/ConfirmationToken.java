@@ -1,6 +1,6 @@
 package com.heben.zen.registration.token;
 
-import com.heben.zen.user.User;
+import com.heben.zen.user.Student;
 import com.heben.zen.tutor.Tutor;
 
 import javax.persistence.*;
@@ -30,17 +30,17 @@ public class ConfirmationToken {
     @JoinColumn(
             name = "user_id"
     )
-    private User user;
+    private Student student;
     @ManyToOne(fetch = FetchType.LAZY) // LAZY tells hibernate to only fetch when using the related entity
     @JoinColumn(
             name = "tutor_id"
     )
     private Tutor tutor;
-    public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, User user) {
+    public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, Student student) {
         this.token = token;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
-        this.user = user;
+        this.student = student;
     }
 
     public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, Tutor tutor) {
@@ -66,8 +66,8 @@ public class ConfirmationToken {
         return expiresAt;
     }
 
-    public User getUser() {
-        return user;
+    public Student getUser() {
+        return student;
     }
     public Tutor getTutor() {
         return tutor;

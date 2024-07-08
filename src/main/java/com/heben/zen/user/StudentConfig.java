@@ -7,22 +7,22 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.time.LocalDate;
 
 @Configuration
-public class UserConfig {
+public class StudentConfig {
 
     @Bean
-    CommandLineRunner addingCustomers(UserRepository repository){
+    CommandLineRunner addingCustomers(StudentRepository repository){
         final BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
         return args -> {
-            User Fred = new User(
+            Student Fred = new Student(
                     "Fred",
                     "Dom",
                     "9025492709",
                     "a.lucio@zentutor.ca",
                     LocalDate.of(1990, 10, 5),
                     bCryptPasswordEncoder.encode("password"),
-                    UserRole.USER,
-                    true
+                    StudentRole.USER
             );
+            Fred.setEnabled(true);
             repository.save(Fred);
         };
 

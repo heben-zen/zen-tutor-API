@@ -10,13 +10,13 @@ import java.util.Optional;
 
 @Repository
 @Transactional(readOnly = true)
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface StudentRepository extends JpaRepository<Student, Long> {
 
-    @Query("SELECT u FROM User u WHERE u.email = ?1")
-    Optional<User> findUserByEmail(String email);
+    @Query("SELECT u FROM Student u WHERE u.email = ?1")
+    Optional<Student> findUserByEmail(String email);
 
     @Transactional
     @Modifying
-    @Query("UPDATE User u SET u.enabled = true WHERE  u.email = ?1")
+    @Query("UPDATE Student u SET u.enabled = true WHERE  u.email = ?1")
     int enableUser(String email);
 }

@@ -27,9 +27,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Component
-public class UserService implements UserDetailsService, RegistrationService {
+public class StudentService implements UserDetailsService, RegistrationService {
     private final static String USER_NOT_FOUND_MSG = "User with %s %s not found.";
-    private final UserRepository userRepository;
+    private final StudentRepository studentRepository;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final ConfirmationTokenService confirmationTokenService;
     private EmailValidator emailValidator;
@@ -37,8 +37,8 @@ public class UserService implements UserDetailsService, RegistrationService {
     private EmailService emailService;
     private SessionTokenService sessionTokenService;
     @Autowired
-    public UserService(UserRepository userRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService){
-        this.userRepository = userRepository;
+    public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService){
+        this.studentRepository = studentRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.confirmationTokenService = confirmationTokenService;
         this.emailValidator = emailValidator;
@@ -47,28 +47,28 @@ public class UserService implements UserDetailsService, RegistrationService {
         this.sessionTokenService = sessionTokenService;
     }
 
-    public List<User> getUsers(){
-        return userRepository.findAll();
+    public List<Student> getUsers(){
+        return studentRepository.findAll();
     }
 
-    private String addNewStudent(User user) {
-        Optional<User> userOptional = userRepository.findUserByEmail(user.getEmail());
+    private String addNewStudent(Student student) {
+        Optional<Student> userOptional = studentRepository.findUserByEmail(student.getEmail());
         if (userOptional.isPresent()) {
             // TODO check if attributes are the same and
             // TODO if email not confirmed send again confirmation email.
             throw new IllegalStateException("Email taken");
         }
-        String encoded_password = bCryptPasswordEncoder.encode(user.getPassword());
-        user.setPassword(encoded_password);
-        user.setCreation_date(new Date());
-        user.setLast_update(new Date());
-        userRepository.save(user);
+        String encoded_password = bCryptPasswordEncoder.encode(student.getPassword());
+        student.setPassword(encoded_password);
+        student.setCreation_date(new Date());
+        student.setLast_update(new Date());
+        studentRepository.save(student);
         String token = UUID.randomUUID().toString();
         ConfirmationToken confirmationToken = new ConfirmationToken(
                 token,
                 LocalDateTime.now(),
                 LocalDateTime.now().plusMinutes(30),
-                user
+                student
         );
         confirmationTokenService.saveConfirmationToken(confirmationToken);
         return  token;
@@ -76,7 +76,7 @@ public class UserService implements UserDetailsService, RegistrationService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return userRepository.findUserByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
+        return studentRepository.findUserByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
     }
 
     @Override
@@ -102,7 +102,7 @@ public class UserService implements UserDetailsService, RegistrationService {
     }
 
     private void enableTutor(String email) {
-        userRepository.enableUser(email);
+        studentRepository.enableUser(email);
     }
 
 
@@ -110,7 +110,7 @@ public class UserService implements UserDetailsService, RegistrationService {
         String homeURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         boolean valid_email = emailValidator.test(request.getEmail());
         if (!valid_email) throw new IllegalArgumentException("Invalid Email");
-        String token = addNewStudent(new User(
+        String token = addNewStudent(new Student(
                 request.getName(),
                 request.getSurname(),
                 request.getPhone_number(),
@@ -128,7 +128,7 @@ public class UserService implements UserDetailsService, RegistrationService {
     }
 
     private int enableUser(String email){
-        return userRepository.enableUser(email);
+        return studentRepository.enableUser(email);
     }
 
     public Response logInUser(LogInRequest request) {

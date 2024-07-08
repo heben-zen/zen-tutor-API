@@ -11,9 +11,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 
+// Tutor Entity
 @Entity
 @Table(name="\"user\"")
-public class User implements UserDetails {
+public class Student implements UserDetails {
     @Id
     @SequenceGenerator(
             name="user_sequence",
@@ -34,11 +35,12 @@ public class User implements UserDetails {
     private Date last_update;
     private String password;
     @Enumerated(EnumType.STRING)
-    private UserRole userRole = UserRole.USER;
+    private StudentRole studentRole = StudentRole.USER;
+    private String profile_image;
     private Boolean locked = false;
     private Boolean enabled = false;
-
-    public User(String name, String surname, String phone_number, String email, LocalDate birth_date, String password, UserRole userRole) {
+    // Constructor for disabled Student
+    public Student(String name, String surname, String phone_number, String email, LocalDate birth_date, String password, StudentRole studentRole) {
         this.name = name;
         this.surname = surname;
         this.phone_number = phone_number;
@@ -47,23 +49,10 @@ public class User implements UserDetails {
         this.creation_date = new Date();
         this.last_update = new Date();
         this.password = password;
-        this.userRole = userRole;
+        this.studentRole = studentRole;
     }
 
-    public User(String name, String surname, String phone_number, String email, LocalDate birth_date, String password, UserRole userRole, boolean enabled) {
-        this.name = name;
-        this.surname = surname;
-        this.phone_number = phone_number;
-        this.email = email;
-        this.birth_date = birth_date;
-        this.creation_date = new Date();
-        this.last_update = new Date();
-        this.password = password;
-        this.userRole = userRole;
-        this.enabled = enabled;
-    }
-
-    public User() {
+    public Student() {
 
     }
 
@@ -149,8 +138,8 @@ public class User implements UserDetails {
         return Period.between(this.birth_date, LocalDate.now()).getYears();
     }
 
-    public void setUserRole(UserRole userRole) {
-        this.userRole = userRole;
+    public void setUserRole(StudentRole studentRole) {
+        this.studentRole = studentRole;
     }
 
     public void setLocked(Boolean locked) {
@@ -163,7 +152,7 @@ public class User implements UserDetails {
 
     @Override
      public Collection<? extends GrantedAuthority> getAuthorities() {
-         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(userRole.name());
+         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(studentRole.name());
          return Collections.singletonList(authority);
      }
 

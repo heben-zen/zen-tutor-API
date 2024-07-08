@@ -21,6 +21,8 @@ public class TutorConfig {
                     "das@mail.com",
                     bCryptPasswordEncoder.encode("password"),
                     LocalDate.of(1990, 10, 5),
+                    "I am a math tutor",
+                    List.of("Math", "Algebra"),
                     TutorRole.TUTOR
             );
             repository.save(tutor1);

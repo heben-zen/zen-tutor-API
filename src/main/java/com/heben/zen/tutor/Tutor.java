@@ -1,6 +1,5 @@
 package com.heben.zen.tutor;
 
-import org.apache.tomcat.jni.Local;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -34,10 +33,13 @@ public class Tutor implements UserDetails {
     private TutorRole tutorRole = TutorRole.TUTOR;
     private Boolean locked = false;
     private Boolean enabled = false;
+    @Lob
+    private String profile_picture_name;
+    private String bio;
     @ElementCollection
     private List<String> subjects;
 
-    public Tutor(String name, String surname, String phone_number, String email, String password, LocalDate birth_date, TutorRole tutorRole) {
+    public Tutor(String name, String surname, String phone_number, String email, String password, LocalDate birth_date, String bio, List<String> subjects, TutorRole tutorRole) {
         this.name = name;
         this.surname = surname;
         this.phone_number = phone_number;
@@ -45,6 +47,8 @@ public class Tutor implements UserDetails {
         this.password = password;
         this.birth_date = birth_date;
         this.tutorRole = tutorRole;
+        this.bio = bio;
+        this.subjects = subjects;
     }
 
     public Tutor() {
@@ -152,6 +156,30 @@ public class Tutor implements UserDetails {
 
     public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public LocalDate getBirth_date() {
+        return birth_date;
+    }
+
+    public void setBirth_date(LocalDate birth_date) {
+        this.birth_date = birth_date;
+    }
+
+    public String getProfile_picture_name() {
+        return profile_picture_name;
+    }
+
+    public void setProfile_picture_name(String profile_picture_name) {
+        this.profile_picture_name = profile_picture_name;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
     }
 
     public List<String> getSubjects() {

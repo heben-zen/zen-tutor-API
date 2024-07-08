@@ -1,6 +1,6 @@
 package com.heben.zen.security.config;
 
-import com.heben.zen.user.UserService;
+import com.heben.zen.user.StudentService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -15,11 +15,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
-    private final UserService userService;
+    private final StudentService studentService;
 
-    WebSecurityConfig(BCryptPasswordEncoder bCryptPasswordEncoder, UserService userService){
+    WebSecurityConfig(BCryptPasswordEncoder bCryptPasswordEncoder, StudentService studentService){
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
-        this.userService = userService;
+        this.studentService = studentService;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     public DaoAuthenticationProvider daoAuthenticationProvider(){
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setPasswordEncoder(bCryptPasswordEncoder);
-        provider.setUserDetailsService(userService);
+        provider.setUserDetailsService(studentService);
         return provider;
     }
 }

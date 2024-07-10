@@ -28,7 +28,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         http
                 .csrf().disable()
                 .authorizeRequests()
-                    .antMatchers("/api/v*/**")
+                    .antMatchers("/api/v*/**", "/uploads/**")
                     .permitAll()
                 .anyRequest()
                 .authenticated().and()

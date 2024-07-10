@@ -33,7 +33,6 @@ public class Tutor implements UserDetails {
     private TutorRole tutorRole = TutorRole.TUTOR;
     private Boolean locked = false;
     private Boolean enabled = false;
-    @Lob
     private String profile_picture_name;
     private String bio;
     @ElementCollection

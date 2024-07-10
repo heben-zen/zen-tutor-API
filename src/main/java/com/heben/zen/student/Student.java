@@ -1,4 +1,4 @@
-package com.heben.zen.user;
+package com.heben.zen.student;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

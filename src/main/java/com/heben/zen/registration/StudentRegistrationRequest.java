@@ -1,6 +1,6 @@
 package com.heben.zen.registration;
 
-import com.heben.zen.user.StudentRole;
+import com.heben.zen.student.StudentRole;
 
 import java.time.LocalDate;
 

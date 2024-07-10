@@ -1,4 +1,4 @@
-package com.heben.zen.user;
+package com.heben.zen.student;
 
 import com.heben.zen.email.EmailSender;
 import com.heben.zen.email.EmailService;
@@ -150,5 +150,11 @@ public class StudentService implements UserDetailsService, RegistrationService {
             throw new IllegalStateException("Incorrect password");
         }
         return new LogInResponse((short) 200, null, "Success", true, sessionTokenService.generateNewToken(email));
+    }
+
+    public void deleteStudent(Long studentId) {
+        boolean exists = studentRepository.existsById(studentId);
+        if (!exists) throw new IllegalStateException("Student with id " + studentId + " does not exists");
+        studentRepository.deleteById(studentId);
     }
 }

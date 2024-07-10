@@ -1,4 +1,4 @@
-package com.heben.zen.user;
+package com.heben.zen.student;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;

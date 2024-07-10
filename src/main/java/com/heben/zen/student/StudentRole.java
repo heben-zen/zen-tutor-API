@@ -1,4 +1,4 @@
-package com.heben.zen.user;
+package com.heben.zen.student;
 
 public enum StudentRole {
     USER,

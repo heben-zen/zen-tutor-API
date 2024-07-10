@@ -1,4 +1,4 @@
-package com.heben.zen.user;
+package com.heben.zen.student;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

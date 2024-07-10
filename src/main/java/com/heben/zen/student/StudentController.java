@@ -1,4 +1,4 @@
-package com.heben.zen.user;
+package com.heben.zen.student;
 
 import com.heben.zen.login.LogInRequest;
 import com.heben.zen.registration.StudentRegistrationRequest;
@@ -33,6 +33,11 @@ public class StudentController {
     @GetMapping("/register/confirm")
     public String confirmRegistrationToken(@RequestParam String token) {
         return studentService.confirmRegistrationToken(token);
+    }
+
+    @DeleteMapping(path = "{studentId}")
+    public void deleteUser(@PathVariable("studentId") Long studentId) {
+        studentService.deleteStudent(studentId);
     }
 
 }

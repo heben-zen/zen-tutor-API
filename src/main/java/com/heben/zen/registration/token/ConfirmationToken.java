@@ -1,6 +1,6 @@
 package com.heben.zen.registration.token;
 
-import com.heben.zen.user.Student;
+import com.heben.zen.student.Student;
 import com.heben.zen.tutor.Tutor;
 
 import javax.persistence.*;

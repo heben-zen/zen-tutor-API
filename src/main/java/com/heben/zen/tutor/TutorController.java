@@ -74,8 +74,9 @@ public class TutorController implements LogInController{
             @RequestParam(required = false) TutorRole tutorRole,
             @RequestParam(required = false) Boolean locked,
             @RequestParam(required = false) Boolean enabled,
+            @RequestParam(required = false) String bio,
             @RequestParam(required = false) List<String> subjects
     ){
-        tutorService.updateTutor(tutorId, name, surname, phone_number, email, password, tutorRole, locked, enabled, subjects);
+        tutorService.updateTutor(tutorId, name, surname, phone_number, email, password, tutorRole, locked, enabled, bio, subjects);
     }
 }

@@ -3,7 +3,7 @@ services:
     container_name: postgres-db
     image: postgres:latest
     ports:
-      - '5416:5432'
+      - '5432:5432'
     environment:
       - POSTGRES_USER=heben
       - POSTGRES_PASSWORD=zen
@@ -15,7 +15,7 @@ services:
 
   api:
     container_name: api
-    image: fredude/zen-api:2.2
+    image: fredude/zen-api:2.4
     restart: always
     depends_on:
       - postgres-db

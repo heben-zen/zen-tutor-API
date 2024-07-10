@@ -72,7 +72,7 @@ public class TutorService implements UserDetailsService {
         tutorRepository.deleteById(tutorId);
     }
 
-    public void updateTutor(Long tutorId, String name, String surname, String phone_number, String email, String password, TutorRole tutorRole, Boolean locked, Boolean enabled, List<String> subjects) {
+    public void updateTutor(Long tutorId, String name, String surname, String phone_number, String email, String password, TutorRole tutorRole, Boolean locked, Boolean enabled, String bio, List<String> subjects) {
         Tutor tutor = tutorRepository.findById(tutorId).orElseThrow(() -> new IllegalStateException("tutor with id " + tutorId + " does not exists"));
         if (name != null && name.length() > 0 && !tutor.getName().equals(name)) {
             tutor.setName(name);
@@ -98,6 +98,9 @@ public class TutorService implements UserDetailsService {
         if (enabled != null && !tutor.getEnabled().equals(enabled)) {
 //            tutorRepository.enableTutor(email);
             tutor.setEnabled(enabled);
+        }
+        if (bio != null && bio.length() > 0 && !tutor.getBio().equals(bio)) {
+            tutor.setBio(bio);
         }
         if (subjects != null && !tutor.getSubjects().equals(subjects)) {
             tutor.setSubjects(subjects);

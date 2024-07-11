@@ -17,7 +17,7 @@ public class StudentConfig {
                     "Fred",
                     "Dom",
                     "9025492709",
-                    "a.lucio@zentutor.ca",
+                    "lucio@zentutor.ca",
                     LocalDate.of(1990, 10, 5),
                     bCryptPasswordEncoder.encode("password"),
                     StudentRole.USER

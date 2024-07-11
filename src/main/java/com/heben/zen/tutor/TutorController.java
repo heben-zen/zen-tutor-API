@@ -13,7 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 @RestController
-@RequestMapping("api/v1/tutors")
+@RequestMapping("/tutors")
 public class TutorController implements LogInController{
     private final TutorService tutorService;
     private final TutorRegistrationService tutorRegistrationService;

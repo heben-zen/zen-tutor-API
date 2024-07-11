@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/v1/users")
+@RequestMapping("students")
 public class StudentController {
     private final StudentService studentService;
     public StudentController(StudentService studentService){

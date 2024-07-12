@@ -13,7 +13,9 @@ import java.util.Date;
 
 // Tutor Entity
 @Entity
-@Table(name="\"user\"")
+@Table(name = "student", schema="public", uniqueConstraints = {
+        @UniqueConstraint(name = "student_email_unique", columnNames = "email")
+})
 public class Student implements UserDetails {
     @Id
     @SequenceGenerator(

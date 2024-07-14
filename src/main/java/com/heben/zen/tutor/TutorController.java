@@ -2,7 +2,7 @@ package com.heben.zen.tutor;
 
 import com.heben.zen.login.LogInController;
 import com.heben.zen.login.LogInRequest;
-import com.heben.zen.login.LogInResponse;
+import com.heben.zen.login.session_token.SessionToken;
 import com.heben.zen.security.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,13 +31,23 @@ public class TutorController implements LogInController{
         return tutorService.getTutors();
     }
 
-    @PostMapping("/login")
-    public LogInResponse logIn(LogInRequest request) throws IllegalAccessException {
+    @PostMapping(value = "/login", produces = MediaType.TEXT_PLAIN_VALUE)
+    public ResponseEntity<String> logIn(@RequestBody(required=false) LogInRequest request) throws IllegalAccessException {
         try {
-            return tutorLogInService.logInTutor(request);
+            if (request.getUsername() == null) throw new IllegalAccessException("Request requires a username");
+            if (request.getToken() != null && tutorLogInService.tokenLogIn(request.getUsername(), request.getToken())) {
+                return new ResponseEntity<String>(request.getToken(), HttpStatus.OK);
+            }
+            if (request.getPassword() != null) {
+                SessionToken token = tutorLogInService.credentialsLogIn(request.getUsername(), request.getPassword());
+                return new ResponseEntity<String>(token.getToken(), HttpStatus.OK);
+            }
         } catch (IllegalAccessException e) {
-            return new LogInResponse((short) 401, "Login failed", e.toString(), false, null);
+            return new ResponseEntity<String>(e.getMessage(), HttpStatus.UNAUTHORIZED);
+        } catch (Exception e) {
+            return new ResponseEntity<String>("An error occurred", HttpStatus.INTERNAL_SERVER_ERROR);
         }
+        return null; // This should never be reached
     }
 
     @DeleteMapping("/logout")
@@ -47,10 +57,10 @@ public class TutorController implements LogInController{
 
     @PostMapping(path = "/register", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE })
     public ResponseEntity<String> registerNewTutor(@RequestPart("tutor") Tutor tutor, @RequestPart("profile_picture") MultipartFile profile_picture) throws IOException {
-        if (profile_picture.isEmpty()) tutorRegistrationService.registerTutor(tutor);
-        else tutorRegistrationService.registerTutor(tutor, profile_picture);
-        return new ResponseEntity<String>("All good", HttpStatus.OK);
-//        return new ResponseEntity("All good", HttpStatus.OK);
+        String token;
+        if (profile_picture.isEmpty()) token = tutorRegistrationService.registerTutor(tutor);
+        else token = tutorRegistrationService.registerTutor(tutor, profile_picture);
+        return new ResponseEntity<String>(token, HttpStatus.OK);
     }
 
     @GetMapping("/register/confirm")

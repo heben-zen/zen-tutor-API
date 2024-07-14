@@ -13,7 +13,7 @@ import java.util.Optional;
 public interface StudentRepository extends JpaRepository<Student, Long> {
 
     @Query("SELECT u FROM Student u WHERE u.email = ?1")
-    Optional<Student> findUserByEmail(String email);
+    Optional<Student> findStudentByEmail(String email);
 
     @Transactional
     @Modifying

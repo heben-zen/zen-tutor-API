@@ -52,7 +52,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
     }
 
     private String addNewStudent(Student student) {
-        Optional<Student> userOptional = studentRepository.findUserByEmail(student.getEmail());
+        Optional<Student> userOptional = studentRepository.findStudentByEmail(student.getEmail());
         if (userOptional.isPresent()) {
             // TODO check if attributes are the same and
             // TODO if email not confirmed send again confirmation email.
@@ -76,7 +76,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return studentRepository.findUserByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
+        return studentRepository.findStudentByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
     }
 
     @Override
@@ -149,7 +149,8 @@ public class StudentService implements UserDetailsService, RegistrationService {
         } else if (!bCryptPasswordEncoder.matches(password, userDetails.getPassword())) {
             throw new IllegalStateException("Incorrect password");
         }
-        return new LogInResponse((short) 200, null, "Success", true, sessionTokenService.generateNewToken(email));
+        long studentID = studentRepository.findStudentByEmail(email).get().getId();
+        return new LogInResponse((short) 200, null, "Success", true, sessionTokenService.generateNewStudentToken(studentID));
     }
 
     public void deleteStudent(Long studentId) {

@@ -1,7 +1,6 @@
 package com.heben.zen.tutor;
 
 import com.heben.zen.registration.RegistrationService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.heben.zen.email.EmailSender;
 import com.heben.zen.email.EmailService;
@@ -38,27 +37,25 @@ public class TutorRegistrationService implements RegistrationService {
     }
 
     // No profile picture
-    public ResponseEntity<String> registerTutor(Tutor tutor) {
+    public String registerTutor(Tutor tutor) {
         String homeURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         boolean valid_email = emailValidator.test(tutor.getEmail());
         if (!valid_email) throw new IllegalArgumentException("email not valid");
         String token = tutorService.addNewTutor(tutor);
-        String link = homeURL + "/api/v1/tutors/register/confirm?token=" + token;
-        emailSender.send("Confirm your Zen account as a tutor",
+        String link = homeURL + "/tutors/register/confirm?token=" + token;
+        emailSender.send("Confirm your Zen account as a Tutor!",
                 tutor.getEmail(),
                 emailService.buildRegistrationConfirmationEmail(tutor.getName(),
                         link));
-        return ResponseEntity.ok().build();
+        return token;
     }
 
     // With profile picture
-    public ResponseEntity<String> registerTutor(Tutor tutor, MultipartFile profile_picture) throws IOException {
-        String homeURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
-
-        tutor.setProfile_picture_name(profile_picture.getOriginalFilename());
+    public String registerTutor(Tutor tutor, MultipartFile profile_picture) throws IOException {
         // Get the original file name
         String originalFileName = profile_picture.getOriginalFilename();
         tutor.setProfile_picture_name(originalFileName);
+        String token = this.registerTutor(tutor);
 
         // Define the directory where the file will be saved
         String uploadDir = System.getProperty("user.dir") + "/uploads/";
@@ -74,8 +71,7 @@ public class TutorRegistrationService implements RegistrationService {
 
         // Save the file to the file system
         Files.write(filePath, profile_picture.getBytes());
-        this.registerTutor(tutor);
-        return ResponseEntity.ok().build();
+        return token;
     }
 
     @Override

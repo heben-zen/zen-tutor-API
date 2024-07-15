@@ -30,7 +30,7 @@ public class EmailService implements EmailSender{
             helper.setText(emailContent, true);
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setFrom("registration@zen.com");
+            helper.setFrom("lucio@zentutor.ca");
             mailSender.send(mimeMessage);
         } catch (MessagingException e){
             LOGGER.error("Failed to send email", e);

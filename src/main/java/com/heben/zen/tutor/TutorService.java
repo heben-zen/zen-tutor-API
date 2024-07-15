@@ -67,6 +67,8 @@ public class TutorService implements UserDetailsService {
         if (!exists) {
             throw new IllegalStateException("tutor with id " + tutorId + " does not exists");
         }
+        // Delete any confirmation tokens associated with this tutor
+        confirmationTokenService.deleteTokensByTutorId(tutorId);
         tutorRepository.deleteById(tutorId);
     }
 

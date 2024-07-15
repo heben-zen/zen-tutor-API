@@ -18,4 +18,9 @@ public interface TutorRepository extends JpaRepository<Tutor, Long>{
     @Modifying
     @Query("UPDATE Tutor u SET u.enabled = true WHERE u.email = ?1")
     int enableTutor(String email);
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE Tutor u SET u.profile_picture_name = ?2 WHERE u.email = ?1")
+    void updateProfilePicture(String email, String profilePictureName);
 }

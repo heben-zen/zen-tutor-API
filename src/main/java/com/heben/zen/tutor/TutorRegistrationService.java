@@ -1,5 +1,6 @@
 package com.heben.zen.tutor;
 
+import com.heben.zen.fileserver.Uploads;
 import com.heben.zen.registration.RegistrationService;
 import org.springframework.stereotype.Service;
 import com.heben.zen.email.EmailSender;
@@ -12,9 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Service
@@ -24,16 +23,22 @@ public class TutorRegistrationService implements RegistrationService {
     private final ConfirmationTokenService confirmationTokenService;
     private final EmailSender emailSender;
     private final EmailService emailService;
+    private final Uploads uploads;
+    private final TutorRepository tutorRepository;
 
     public TutorRegistrationService(EmailValidator emailValidator,
                                     ConfirmationTokenService confirmationTokenService,
                                     EmailSender emailSender,
-                                    EmailService emailService, TutorService tutorService){
+                                    EmailService emailService, TutorService tutorService,
+                                    Uploads uploads,
+                                    TutorRepository tutorRepository) {
         this.emailValidator = emailValidator;
         this.confirmationTokenService = confirmationTokenService;
         this.emailSender = emailSender;
         this.emailService = emailService;
         this.tutorService = tutorService;
+        this.uploads = uploads;
+        this.tutorRepository = tutorRepository;
     }
 
     // No profile picture
@@ -53,24 +58,19 @@ public class TutorRegistrationService implements RegistrationService {
     // With profile picture
     public String registerTutor(Tutor tutor, MultipartFile profile_picture) throws IOException {
         // Get the original file name
-        String originalFileName = profile_picture.getOriginalFilename();
-        tutor.setProfile_picture_name(originalFileName);
-        String token = this.registerTutor(tutor);
-
-        // Define the directory where the file will be saved
-        String uploadDir = System.getProperty("user.dir") + "/uploads/";
-
-        // Create the directory if it doesn't exist
-        Path uploadPath = Paths.get(uploadDir);
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
+        String newFileName = String.format("%s-%s-%s",tutor.getName(), LocalDate.now(), profile_picture.getOriginalFilename());
+        tutor.setProfile_picture_name(newFileName);
+        String token = null;
+        try {
+             token = this.registerTutor(tutor);
+            uploads.uploadProfilePicture(profile_picture, newFileName);
+        } catch (IOException e) {
+            // Set no profile picture
+            tutorRepository.updateProfilePicture(tutor.getEmail(), null);
+        } catch (Exception e) {
+               tutorService.deleteTutor(tutor.getId());
+               uploads.deleteProfilePicture(newFileName);
         }
-
-        // Define the path of the file
-        Path filePath = Paths.get(uploadDir, originalFileName);
-
-        // Save the file to the file system
-        Files.write(filePath, profile_picture.getBytes());
         return token;
     }
 

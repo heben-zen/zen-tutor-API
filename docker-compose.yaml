@@ -5,6 +5,7 @@ services:
     ports:
       - '5432:5432'
     environment:
+      - POSTGRES_DB=zen_tutor
       - POSTGRES_USER=heben
       - POSTGRES_PASSWORD=zen
     volumes:
@@ -15,7 +16,7 @@ services:
 
   api:
     container_name: api
-    image: fredude/zen-api:2.5
+    image: fredude/zen-api:2.8
     restart: always
     depends_on:
       - postgres-db
@@ -26,13 +27,13 @@ services:
       server-net:
         ipv4_address: 172.19.0.2
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/heben
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/zen_tutor
       - SPRING_DATASOURCE_USERNAME=heben
       - SPRING_DATASOURCE_PASSWORD=zen
       - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
       - SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL=true
       - SPRING_JPA_SHOW-SQL=true
-      - SPRING_JPA_HIBERNATE_DDL-AUTO=create-drop
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
       - SPRING_JPA_PROPERTIES_HIBERNATE_JDBC_LOB_NON_CONTEXTUAL_CREATION=true
       - SPRING_DATASOURCE_HIKARI_CONNECTION-TIMEOUT=20000
       - SPRING_DATASOURCE_HIKARI_MAXIMUM-POOL-SIZE=5

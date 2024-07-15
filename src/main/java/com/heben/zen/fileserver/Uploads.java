@@ -2,7 +2,6 @@ package com.heben.zen.fileserver;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,26 +22,24 @@ public class Uploads {
 //        // Get the original file name
 //        String originalFileName = profile_picture.getOriginalFilename();
 //        String new_name = String.format("%s-%s", LocalDateTime.now().toString() + originalFileName);
-        String uploadDir = System.getProperty("user.dir") + "/uploads/";
+        String uploadFolder = "uploads";
         // Create the directory if it doesn't exist
-        Path uploadPath = Paths.get(uploadDir);
+        Path uploadPath = Paths.get(System.getProperty("user.dir"), uploadFolder);
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
         // Define the path of the file
-        Path filePath = Paths.get(uploadDir, filename);
+        Path filePath = Paths.get(uploadPath.toString(), filename);
 
         // Save the file to the file system
         Files.write(filePath, profile_picture.getBytes());
         return true;
     }
 
-    @DeleteMapping
-    public boolean deleteProfilePicture(String filename) throws IOException {
+    public void deleteProfilePicture(String filename) throws IOException {
         String uploadDir = System.getProperty("user.dir") + "/uploads/";
         Path filePath = Paths.get(uploadDir, filename);
         Files.deleteIfExists(filePath);
-        return true;
     }
 
 }

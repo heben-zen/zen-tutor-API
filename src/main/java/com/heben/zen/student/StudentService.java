@@ -3,6 +3,7 @@ package com.heben.zen.student;
 import com.heben.zen.email.EmailSender;
 import com.heben.zen.email.EmailService;
 import com.heben.zen.email.EmailValidator;
+import com.heben.zen.fileserver.Uploads;
 import com.heben.zen.login.LogInRequest;
 import com.heben.zen.login.LogInResponse;
 import com.heben.zen.login.session_token.SessionTokenService;
@@ -18,8 +19,11 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -36,8 +40,9 @@ public class StudentService implements UserDetailsService, RegistrationService {
     private EmailSender emailSender;
     private EmailService emailService;
     private SessionTokenService sessionTokenService;
+    private Uploads uploads;
     @Autowired
-    public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService){
+    public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService, Uploads uploads){
         this.studentRepository = studentRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.confirmationTokenService = confirmationTokenService;
@@ -45,6 +50,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
         this.emailSender = emailSender;
         this.emailService = emailService;
         this.sessionTokenService = sessionTokenService;
+        this.uploads = uploads;
     }
 
     public List<Student> getUsers(){
@@ -106,25 +112,68 @@ public class StudentService implements UserDetailsService, RegistrationService {
     }
 
 
-    public Response registerStudent(StudentRegistrationRequest request){
+    public String registerStudent(Student student){
         String homeURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
-        boolean valid_email = emailValidator.test(request.getEmail());
+        boolean valid_email = emailValidator.test(student.getEmail());
         if (!valid_email) throw new IllegalArgumentException("Invalid Email");
-        String token = addNewStudent(new Student(
-                request.getName(),
-                request.getSurname(),
-                request.getPhone_number(),
-                request.getEmail(),
-                request.getBirth_date(),
-                request.getPassword(),
-                request.getUserRole()
-        ));
-        String confirmation_link = homeURL + "/api/v1/users/register/confirm?token=" + token;
+        String token = addNewStudent(student);
+        String confirmation_link = homeURL + "/students/register/confirm?token=" + token;
         emailSender.send("Confirm your Zen account as a Student!",
-                request.getEmail(),
-                emailService.buildRegistrationConfirmationEmail(request.getName(),
+                student.getEmail(),
+                emailService.buildRegistrationConfirmationEmail(student.getName(),
                         confirmation_link));
-        return new Response((short) 200, null, "Success", true);
+        return token;
+    }
+
+    public String registerStudent(Student student, MultipartFile profile_picture){
+        // Get the original file name
+        String newFileName = String.format("%s-%s-%s", student.getName(), LocalDate.now(), profile_picture.getOriginalFilename());
+        student.setProfilePicture_name(newFileName);
+        String token = null;
+        try {
+            token = this.registerStudent(student);
+            uploads.uploadProfilePicture(profile_picture, newFileName);
+        } catch (IOException e) {
+            // Set no profile picture
+            updateStudent(student.getId(), null, null, null, null, null, null, null, null);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+        return token;
+    }
+
+    public void updateStudent(Long studentId, String name, String surname, String phone_number, String email, String password, Boolean locked, Boolean enabled, String profilePicture_name){
+        Student student = studentRepository.findById(studentId)
+                .orElseThrow(() -> new IllegalStateException("Student with id " + studentId + " does not exists"));
+        if (name != null && name.length() > 0 && !student.getName().equals(name)) {
+            student.setName(name);
+        }
+        if (surname != null && surname.length() > 0 && !student.getSurname().equals(surname)) {
+            student.setSurname(surname);
+        }
+        if (phone_number != null && phone_number.length() > 0 && !student.getPhone_number().equals(phone_number)) {
+            student.setPhone_number(phone_number);
+        }
+        if (email != null && email.length() > 0 && !student.getEmail().equals(email)) {
+            if (studentRepository.findStudentByEmail(email).isPresent()) {
+                throw new IllegalStateException("Email taken");
+            }
+            student.setEmail(email);
+        }
+        if (password != null && password.length() > 0 && !student.getPassword().equals(password)) {
+            String encoded_password = bCryptPasswordEncoder.encode(password);
+            student.setPassword(encoded_password);
+        }
+        if (locked != null && !student.isLocked().equals(locked)) {
+            student.setLocked(locked);
+        }
+        if (enabled != null && student.isEnabled() != (enabled)) {
+            student.setEnabled(enabled);
+        }
+        if (profilePicture_name != null){
+            student.setProfilePicture_name(profilePicture_name);
+        }
+        studentRepository.save(student);
     }
 
     private int enableUser(String email){

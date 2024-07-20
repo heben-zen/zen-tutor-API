@@ -56,11 +56,11 @@ public class TutorController implements LogInController{
     }
 
     @PostMapping(path = "/register", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE })
-    public ResponseEntity<String> registerNewTutor(@RequestPart("tutor") Tutor tutor, @RequestPart("profile_picture") MultipartFile profile_picture) throws IOException {
+    public ResponseEntity<String> registerNewTutor(@RequestPart("tutor") Tutor tutor, @RequestPart(value = "profile_picture", required = false) MultipartFile profile_picture) throws IOException {
         String token;
-        if (profile_picture.isEmpty()) token = tutorRegistrationService.registerTutor(tutor);
+        if (profile_picture == null) token = tutorRegistrationService.registerTutor(tutor);
         else token = tutorRegistrationService.registerTutor(tutor, profile_picture);
-        return new ResponseEntity<String>(token, HttpStatus.OK);
+        return ResponseEntity.ok("Registration successful. Confirmation email sent.");
     }
 
     @GetMapping("/register/confirm")

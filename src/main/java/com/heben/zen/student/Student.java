@@ -38,10 +38,9 @@ public class Student implements UserDetails {
     private String password;
     @Enumerated(EnumType.STRING)
     private StudentRole studentRole = StudentRole.USER;
-    private String profile_image;
     private Boolean locked = false;
     private Boolean enabled = false;
-    // Constructor for disabled Student
+    private String profilePicture_name;
     public Student(String name, String surname, String phone_number, String email, LocalDate birth_date, String password, StudentRole studentRole) {
         this.name = name;
         this.surname = surname;
@@ -178,4 +177,15 @@ public class Student implements UserDetails {
          return enabled;
      }
 
+    public Boolean isLocked() {
+        return locked;
+    }
+
+    public String getProfilePicture_name() {
+        return profilePicture_name;
+    }
+
+    public void setProfilePicture_name(String profilePicture_name) {
+        this.profilePicture_name = profilePicture_name;
+    }
 }

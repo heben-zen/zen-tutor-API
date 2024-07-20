@@ -96,7 +96,6 @@ public class TutorService implements UserDetailsService {
             tutor.setLocked(locked);
         }
         if (enabled != null && !tutor.getEnabled().equals(enabled)) {
-//            tutorRepository.enableTutor(email);
             tutor.setEnabled(enabled);
         }
         if (bio != null && bio.length() > 0 && !tutor.getBio().equals(bio)) {

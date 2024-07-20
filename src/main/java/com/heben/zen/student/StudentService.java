@@ -4,14 +4,11 @@ import com.heben.zen.email.EmailSender;
 import com.heben.zen.email.EmailService;
 import com.heben.zen.email.EmailValidator;
 import com.heben.zen.fileserver.Uploads;
-import com.heben.zen.login.LogInRequest;
-import com.heben.zen.login.LogInResponse;
+import com.heben.zen.login.session_token.SessionToken;
 import com.heben.zen.login.session_token.SessionTokenService;
 import com.heben.zen.registration.RegistrationService;
-import com.heben.zen.registration.StudentRegistrationRequest;
 import com.heben.zen.registration.token.ConfirmationToken;
 import com.heben.zen.registration.token.ConfirmationTokenService;
-import com.heben.zen.security.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -36,11 +33,11 @@ public class StudentService implements UserDetailsService, RegistrationService {
     private final StudentRepository studentRepository;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final ConfirmationTokenService confirmationTokenService;
-    private EmailValidator emailValidator;
-    private EmailSender emailSender;
-    private EmailService emailService;
-    private SessionTokenService sessionTokenService;
-    private Uploads uploads;
+    private final EmailValidator emailValidator;
+    private final EmailSender emailSender;
+    private final EmailService emailService;
+    private final SessionTokenService sessionTokenService;
+    private final Uploads uploads;
     @Autowired
     public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService, Uploads uploads){
         this.studentRepository = studentRepository;
@@ -176,30 +173,41 @@ public class StudentService implements UserDetailsService, RegistrationService {
         studentRepository.save(student);
     }
 
-    private int enableUser(String email){
+    public int enableUser(String email){
         return studentRepository.enableUser(email);
     }
 
-    public Response logInUser(LogInRequest request) {
-        String email = request.getUsername();
-        String password = request.getPassword();
+    public String logInWithCredentials(String username, String password) throws IllegalAccessException {
         UserDetails userDetails;
         try {
-            userDetails = loadUserByUsername(email);
+            userDetails = this.loadUserByUsername(username);
         } catch (UsernameNotFoundException e){
-            throw new IllegalStateException("Account not found. Verify email");
+            throw new IllegalAccessException("Account not found. Verify username");
         }
         if (!(userDetails.isEnabled())){
-            throw new IllegalStateException("Account is disabled. Confirm registration is needed.");
+            throw new IllegalAccessException("Account is disabled. Confirm registration is needed.");
         } else if (!userDetails.isAccountNonLocked()) {
-            throw new IllegalStateException("Account is locked");
+            throw new IllegalAccessException("Account is locked");
         } else if (!userDetails.isAccountNonExpired()) {
-            throw  new IllegalStateException("Account is expired.");
-        } else if (!bCryptPasswordEncoder.matches(password, userDetails.getPassword())) {
-            throw new IllegalStateException("Incorrect password");
+            throw  new IllegalAccessException("Account is expired.");
+        } else {
+            if (bCryptPasswordEncoder.matches(password, userDetails.getPassword())){
+                long studentID = this.getStudent(username).getId();
+                return sessionTokenService.generateNewStudentToken(studentID).getToken();
+            } else {
+                throw new IllegalAccessException("Wrong password.");
+            }
         }
-        long studentID = studentRepository.findStudentByEmail(email).get().getId();
-        return new LogInResponse((short) 200, null, "Success", true, sessionTokenService.generateNewStudentToken(studentID));
+    }
+
+    public boolean logInWithToken(String username, String token) throws IllegalAccessException {
+        SessionToken sessionToken = sessionTokenService.findStudentSessionToken(username, token)
+                .orElseThrow(() -> new IllegalAccessException("Session token doesn't exist"));
+        return true;
+    }
+
+    private Student getStudent(String email) {
+        return studentRepository.findStudentByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
     }
 
     public void deleteStudent(Long studentId) {

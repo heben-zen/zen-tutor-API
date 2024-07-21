@@ -28,7 +28,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         http
                 .csrf().disable()
                 .authorizeRequests()
-                    .antMatchers("/tutors/**", "/students/**", "/uploads/**", "/contact/**")
+                    .antMatchers("/tutors/**", "/students/**", "/uploads/**", "/contact/**", "/registration/**")
                     .permitAll()
                 .anyRequest()
                 .authenticated().and()
@@ -36,7 +36,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     }
 
     @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
+    protected void configure(AuthenticationManagerBuilder auth) {
         //super.configure(auth);
         // TODO: Add exception?
         auth.authenticationProvider(daoAuthenticationProvider());

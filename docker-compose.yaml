@@ -16,7 +16,7 @@ services:
 
   api:
     container_name: api
-    image: fredude/zen-api:0.3.0
+    image: fredude/zen-api:0.3.1
     restart: always
     depends_on:
       - postgres-db
@@ -44,6 +44,8 @@ services:
       - SPRING_MAIL_PASSWORD=hello
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+      - ZEN_TUTOR_FRONTEND_URL=http://localhost:4200
+      - SPRING_PROFILES-ACTIVE=dev
 
   mail-server:
     container_name: mail-server

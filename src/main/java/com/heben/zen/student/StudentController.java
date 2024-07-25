@@ -58,10 +58,16 @@ public class StudentController {
 
     }
 
-    @GetMapping("/register/confirm")
-    public String confirmRegistrationToken(@RequestParam String token) {
-        return studentService.confirmRegistrationToken(token);
-    }
+//    @GetMapping("/register/confirm")
+//    public ResponseEntity<String> confirmRegistrationToken(@RequestParam String token) {
+//        String message;
+//        try {
+//            message = studentService.confirmRegistrationToken(token);
+//        } catch (Exception e) {
+//            return ResponseEntity.badRequest().body(e.getMessage());
+//        }
+//        return ResponseEntity.ok().body(message);
+//    }
 
     @DeleteMapping(path = "{studentId}")
     public void deleteUser(@PathVariable("studentId") Long studentId) {

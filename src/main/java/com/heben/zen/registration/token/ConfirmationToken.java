@@ -28,7 +28,7 @@ public class ConfirmationToken {
     private LocalDateTime confirmedAt;
     @ManyToOne(fetch = FetchType.LAZY) // LAZY tells hibernate to only fetch when using the related entity
     @JoinColumn(
-            name = "user_id"
+            name = "student_id"
     )
     private Student student;
     @ManyToOne(fetch = FetchType.LAZY) // LAZY tells hibernate to only fetch when using the related entity

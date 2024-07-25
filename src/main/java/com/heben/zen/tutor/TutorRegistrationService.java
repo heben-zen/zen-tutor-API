@@ -2,6 +2,7 @@ package com.heben.zen.tutor;
 
 import com.heben.zen.fileserver.Uploads;
 import com.heben.zen.registration.RegistrationService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.heben.zen.email.EmailSender;
 import com.heben.zen.email.EmailService;
@@ -47,7 +48,7 @@ public class TutorRegistrationService implements RegistrationService {
         boolean valid_email = emailValidator.test(tutor.getEmail());
         if (!valid_email) throw new IllegalArgumentException("email not valid");
         String token = tutorService.addNewTutor(tutor);
-        String link = homeURL + "/tutors/register/confirm?token=" + token;
+        String link = homeURL + "/registration/confirm-tutor?token=" + token;
         emailSender.send("Confirm your Zen account as a Tutor!",
                 tutor.getEmail(),
                 emailService.buildRegistrationConfirmationEmail(tutor.getName(),
@@ -76,7 +77,7 @@ public class TutorRegistrationService implements RegistrationService {
 
     @Override
     @Transactional
-    public String confirmRegistrationToken(String token){
+    public ResponseEntity<Tutor> confirmRegistrationToken(String token){
         ConfirmationToken confirmationToken = confirmationTokenService.getToken(token)
                 .orElseThrow(()-> new IllegalArgumentException("Token not found"));
         if (confirmationToken.getConfirmedAt() != null) throw new IllegalStateException("Email already confirmed.");
@@ -92,6 +93,6 @@ public class TutorRegistrationService implements RegistrationService {
         - Success
         - Status
          */
-        return "Email confirmed";
+        return ResponseEntity.ok(confirmationToken.getTutor());
     }
 }

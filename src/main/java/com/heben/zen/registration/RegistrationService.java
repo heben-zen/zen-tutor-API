@@ -1,9 +1,11 @@
 package com.heben.zen.registration;
 
+import org.springframework.http.ResponseEntity;
+
 public interface RegistrationService {
 
 //    Response registerTutor(RegistrationRequest request);
 
-    String confirmRegistrationToken(String token);
+    ResponseEntity confirmRegistrationToken(String token);
 
 }

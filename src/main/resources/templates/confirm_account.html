@@ -1,0 +1,34 @@
+<!DOCTYPE HTML>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Confirming Zen Tutor Account</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link rel="stylesheet" th:href="@{/css/confirm_account.css}">
+  <script th:inline="javascript" defer>
+    /*<![CDATA[*/
+    var name = /*[[${name}]]*/ 'User';
+    const success = /*[[${success}]]*/ false;
+    const websiteURL = /*[[${websiteURL}]]*/ 'http://localhost:8080';
+    const path = /*[[${path}]]*/ '#/student/login';
+    if (success) {
+      setTimeout(function() {
+        window.location.href = websiteURL + path;
+      }, 500);
+    }
+    /*]]>*/
+  </script>
+</head>
+<body>
+<div class="container p-3">
+  <h2>Confirming Zen Tutor Account</h2>
+    <div class="spinner">
+      <div class="rect1"></div>
+      <div class="rect2"></div>
+      <div class="rect3"></div>
+      <div class="rect4"></div>
+      <div class="rect5"></div>
+    </div>
+</div>
+</body>
+</html>

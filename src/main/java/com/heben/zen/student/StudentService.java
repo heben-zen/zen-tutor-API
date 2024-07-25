@@ -10,6 +10,7 @@ import com.heben.zen.registration.RegistrationService;
 import com.heben.zen.registration.token.ConfirmationToken;
 import com.heben.zen.registration.token.ConfirmationTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -84,7 +85,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
 
     @Override
     @Transactional
-    public String confirmRegistrationToken(String token) {
+    public ResponseEntity<Student> confirmRegistrationToken(String token) {
         ConfirmationToken confirmationToken = confirmationTokenService.getToken(token)
                 .orElseThrow(()-> new IllegalArgumentException("Token not found"));
         if (confirmationToken.getConfirmedAt() != null) throw new IllegalStateException("Email already confirmed.");
@@ -94,13 +95,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
         }
         confirmationTokenService.setConfirmedAt(token);
         enableTutor(confirmationToken.getUser().getEmail());
-        /* TODO: Improve response
-        - Message
-        - Error
-        - Success
-        - Status
-         */
-        return "Email confirmed!";
+        return ResponseEntity.ok().body(confirmationToken.getUser());
 
     }
 
@@ -114,7 +109,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
         boolean valid_email = emailValidator.test(student.getEmail());
         if (!valid_email) throw new IllegalArgumentException("Invalid Email");
         String token = addNewStudent(student);
-        String confirmation_link = homeURL + "/students/register/confirm?token=" + token;
+        String confirmation_link = homeURL + "/registration/confirm-student?token=" + token;
         emailSender.send("Confirm your Zen account as a Student!",
                 student.getEmail(),
                 emailService.buildRegistrationConfirmationEmail(student.getName(),

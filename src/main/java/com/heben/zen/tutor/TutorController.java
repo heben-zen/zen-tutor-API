@@ -63,10 +63,10 @@ public class TutorController implements LogInController{
         return ResponseEntity.ok("Registration successful. Confirmation email sent.");
     }
 
-    @GetMapping("/register/confirm")
-    public String confirmRegistrationToken(@RequestParam String token) {
-        return tutorRegistrationService.confirmRegistrationToken(token);
-    }
+//    @GetMapping("/register/confirm")
+//    public String confirmRegistrationToken(@RequestParam String token) {
+//        return tutorRegistrationService.confirmRegistrationToken(token);
+//    }
 
     @DeleteMapping(path = "{tutorId}")
     public void deleteTutor(@PathVariable("tutorId") Long tutorId){

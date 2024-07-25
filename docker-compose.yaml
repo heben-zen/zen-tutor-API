@@ -16,7 +16,7 @@ services:
 
   api:
     container_name: api
-    image: fredude/zen-api:0.29
+    image: fredude/zen-api:0.3.0
     restart: always
     depends_on:
       - postgres-db

@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface ConfirmationTokenRepository extends JpaRepository<ConfirmationToken, Long> {
@@ -18,6 +19,15 @@ public interface ConfirmationTokenRepository extends JpaRepository<ConfirmationT
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM ConfirmationToken c WHERE c.tutor.id = ?1 OR c.student.id = ?1")
-    void deleteByTutorID(Long user_id);
+    @Query("DELETE FROM ConfirmationToken c WHERE c.user.id = ?1")
+    void deleteByUserID(Long user_id);
+
+    @Query("SELECT c FROM ConfirmationToken c WHERE c.user.id = ?1")
+    Optional<ConfirmationToken> findByUserID(Long userID);
+
+    @Query("SELECT c FROM ConfirmationToken c WHERE c.user.id = ?1")
+    List<ConfirmationToken> findAllByUser(long userID);
+
+    @Query("SELECT c FROM ConfirmationToken c WHERE c.user.id = ?1 AND c.confirmedAt IS NULL ORDER BY c.createdAt DESC ")
+    Optional<ConfirmationToken> findNotConfirmedByUserID(Long id);
 }

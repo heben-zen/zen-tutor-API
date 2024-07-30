@@ -4,26 +4,22 @@ import com.heben.zen.login.LogInController;
 import com.heben.zen.login.LogInRequest;
 import com.heben.zen.login.session_token.SessionToken;
 import com.heben.zen.security.Response;
+import com.heben.zen.user.UserRole;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 @RestController
 @RequestMapping("/tutors")
 public class TutorController implements LogInController{
     private final TutorService tutorService;
-    private final TutorRegistrationService tutorRegistrationService;
     private final TutorLoginService tutorLogInService;
 
-    public TutorController(TutorService tutorService, TutorLoginService tutorLogInService, TutorRegistrationService tutorRegistrationService){
+    public TutorController(TutorService tutorService, TutorLoginService tutorLogInService){
         this.tutorService = tutorService;
         this.tutorLogInService = tutorLogInService;
-        this.tutorRegistrationService = tutorRegistrationService;
-
     }
 
     @GetMapping
@@ -55,18 +51,7 @@ public class TutorController implements LogInController{
         return tutorLogInService.logOut(username, token);
     }
 
-    @PostMapping(path = "/register", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE })
-    public ResponseEntity<String> registerNewTutor(@RequestPart("tutor") Tutor tutor, @RequestPart(value = "profile_picture", required = false) MultipartFile profile_picture) throws IOException {
-        String token;
-        if (profile_picture == null) token = tutorRegistrationService.registerTutor(tutor);
-        else token = tutorRegistrationService.registerTutor(tutor, profile_picture);
-        return ResponseEntity.ok("Registration successful. Confirmation email sent.");
-    }
 
-//    @GetMapping("/register/confirm")
-//    public String confirmRegistrationToken(@RequestParam String token) {
-//        return tutorRegistrationService.confirmRegistrationToken(token);
-//    }
 
     @DeleteMapping(path = "{tutorId}")
     public void deleteTutor(@PathVariable("tutorId") Long tutorId){
@@ -81,12 +66,12 @@ public class TutorController implements LogInController{
             @RequestParam(required = false) String phone_number,
             @RequestParam(required = false) String email,
             @RequestParam(required = false) String password,
-            @RequestParam(required = false) TutorRole tutorRole,
+            @RequestParam(required = false) UserRole userRole,
             @RequestParam(required = false) Boolean locked,
             @RequestParam(required = false) Boolean enabled,
             @RequestParam(required = false) String bio,
             @RequestParam(required = false) List<String> subjects
     ){
-        tutorService.updateTutor(tutorId, name, surname, phone_number, email, password, tutorRole, locked, enabled, bio, subjects);
+        tutorService.updateTutor(tutorId, name, surname, phone_number, email, password, userRole, locked, enabled, bio, subjects);
     }
 }

@@ -1,5 +1,6 @@
 package com.heben.zen.tutor;
 
+import com.heben.zen.user.UserRole;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +13,7 @@ import java.util.List;
 @Configuration
 @Profile("dev")
 public class TutorConfig {
-    private BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
+    private final BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
     @Bean
     CommandLineRunner addingTutors(TutorRepository repository) {
         return args -> {
@@ -24,8 +25,8 @@ public class TutorConfig {
                     bCryptPasswordEncoder.encode("password"),
                     LocalDate.of(1990, 10, 5),
                     "I am a math tutor",
-                    List.of("Math", "Algebra"),
-                    TutorRole.TUTOR
+                    List.of(),
+                    UserRole.TUTOR
             );
             repository.save(tutor1);
         };

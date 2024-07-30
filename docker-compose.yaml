@@ -16,7 +16,7 @@ services:
 
   api:
     container_name: api
-    image: fredude/zen-api:0.3.1
+    image: fredude/zen-api:0.3.3d
     restart: always
     depends_on:
       - postgres-db
@@ -45,7 +45,6 @@ services:
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
       - ZEN_TUTOR_FRONTEND_URL=http://localhost:4200
-      - SPRING_PROFILES-ACTIVE=dev
 
   mail-server:
     container_name: mail-server
@@ -63,16 +62,14 @@ services:
     restart: always
     ports:
       - "8081:8081"
-#    networks:
-#      server-net:
-#        ipv4_address:
 
 volumes:
   postgres-data:
     driver: local
 
 networks:
+  default: null
   server-net:
     ipam:
       config:
-        - subnet: 172.19.0.0/16
+        - subnet: 172.19.0.0/24

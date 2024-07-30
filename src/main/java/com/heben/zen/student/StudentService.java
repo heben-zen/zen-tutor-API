@@ -6,22 +6,18 @@ import com.heben.zen.email.EmailValidator;
 import com.heben.zen.fileserver.Uploads;
 import com.heben.zen.login.session_token.SessionToken;
 import com.heben.zen.login.session_token.SessionTokenService;
-import com.heben.zen.registration.RegistrationService;
 import com.heben.zen.registration.token.ConfirmationToken;
 import com.heben.zen.registration.token.ConfirmationTokenService;
+import com.heben.zen.user.User;
+import com.heben.zen.user.UserRepository;
+import com.heben.zen.user.UserRole;
+import com.heben.zen.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import java.io.IOException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -29,7 +25,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Component
-public class StudentService implements UserDetailsService, RegistrationService {
+public class StudentService implements UserDetailsService {
     private final static String USER_NOT_FOUND_MSG = "User with %s %s not found.";
     private final StudentRepository studentRepository;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
@@ -39,8 +35,11 @@ public class StudentService implements UserDetailsService, RegistrationService {
     private final EmailService emailService;
     private final SessionTokenService sessionTokenService;
     private final Uploads uploads;
+    private final UserRepository userRepository;
+    private final UserService userService;
+
     @Autowired
-    public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService, Uploads uploads){
+    public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService, Uploads uploads, UserRepository userRepository, UserService userService){
         this.studentRepository = studentRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.confirmationTokenService = confirmationTokenService;
@@ -49,89 +48,44 @@ public class StudentService implements UserDetailsService, RegistrationService {
         this.emailService = emailService;
         this.sessionTokenService = sessionTokenService;
         this.uploads = uploads;
+        this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     public List<Student> getUsers(){
         return studentRepository.findAll();
     }
 
-    private String addNewStudent(Student student) {
-        Optional<Student> userOptional = studentRepository.findStudentByEmail(student.getEmail());
-        if (userOptional.isPresent()) {
-            // TODO check if attributes are the same and
-            // TODO if email not confirmed send again confirmation email.
-            throw new IllegalStateException("Email taken");
+    public ConfirmationToken addNewStudent(Student student) {
+        Optional<User> userOptional = userRepository.findByEmail(student.getEmail());
+        if (userOptional.isPresent()) { // If user already exists
+            User user = userOptional.get();
+            if (user.isEnabled()) throw new IllegalStateException("Email already taken");
+            // If user is not enabled, delete the user and create a new one
+            userService.deleteUser(user.getId());
+
         }
         String encoded_password = bCryptPasswordEncoder.encode(student.getPassword());
         student.setPassword(encoded_password);
         student.setCreation_date(new Date());
         student.setLast_update(new Date());
+        student.setUserRole(UserRole.STUDENT);
         studentRepository.save(student);
         String token = UUID.randomUUID().toString();
         ConfirmationToken confirmationToken = new ConfirmationToken(
                 token,
                 LocalDateTime.now(),
                 LocalDateTime.now().plusMinutes(30),
-                student
+                student,
+                UserRole.STUDENT
         );
         confirmationTokenService.saveConfirmationToken(confirmationToken);
-        return  token;
+        return confirmationToken;
     }
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return studentRepository.findStudentByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
-    }
-
-    @Override
-    @Transactional
-    public ResponseEntity<Student> confirmRegistrationToken(String token) {
-        ConfirmationToken confirmationToken = confirmationTokenService.getToken(token)
-                .orElseThrow(()-> new IllegalArgumentException("Token not found"));
-        if (confirmationToken.getConfirmedAt() != null) throw new IllegalStateException("Email already confirmed.");
-        LocalDateTime expiredAt = confirmationToken.getExpiresAt();
-        if (expiredAt.isBefore(LocalDateTime.now())){
-            throw new IllegalStateException("token expired");
-        }
-        confirmationTokenService.setConfirmedAt(token);
-        enableTutor(confirmationToken.getUser().getEmail());
-        return ResponseEntity.ok().body(confirmationToken.getUser());
-
-    }
-
-    private void enableTutor(String email) {
-        studentRepository.enableUser(email);
-    }
-
-
-    public String registerStudent(Student student){
-        String homeURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
-        boolean valid_email = emailValidator.test(student.getEmail());
-        if (!valid_email) throw new IllegalArgumentException("Invalid Email");
-        String token = addNewStudent(student);
-        String confirmation_link = homeURL + "/registration/confirm-student?token=" + token;
-        emailSender.send("Confirm your Zen account as a Student!",
-                student.getEmail(),
-                emailService.buildRegistrationConfirmationEmail(student.getName(),
-                        confirmation_link));
-        return token;
-    }
-
-    public String registerStudent(Student student, MultipartFile profile_picture){
-        // Get the original file name
-        String newFileName = String.format("%s-%s-%s", student.getName(), LocalDate.now(), profile_picture.getOriginalFilename());
-        student.setProfilePicture_name(newFileName);
-        String token = null;
-        try {
-            token = this.registerStudent(student);
-            uploads.uploadProfilePicture(profile_picture, newFileName);
-        } catch (IOException e) {
-            // Set no profile picture
-            updateStudent(student.getId(), null, null, null, null, null, null, null, null);
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
-        }
-        return token;
+        return studentRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
     }
 
     public void updateStudent(Long studentId, String name, String surname, String phone_number, String email, String password, Boolean locked, Boolean enabled, String profilePicture_name){
@@ -147,7 +101,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
             student.setPhone_number(phone_number);
         }
         if (email != null && email.length() > 0 && !student.getEmail().equals(email)) {
-            if (studentRepository.findStudentByEmail(email).isPresent()) {
+            if (studentRepository.findByEmail(email).isPresent()) {
                 throw new IllegalStateException("Email taken");
             }
             student.setEmail(email);
@@ -166,10 +120,6 @@ public class StudentService implements UserDetailsService, RegistrationService {
             student.setProfilePicture_name(profilePicture_name);
         }
         studentRepository.save(student);
-    }
-
-    public int enableUser(String email){
-        return studentRepository.enableUser(email);
     }
 
     public String logInWithCredentials(String username, String password) throws IllegalAccessException {
@@ -202,7 +152,7 @@ public class StudentService implements UserDetailsService, RegistrationService {
     }
 
     private Student getStudent(String email) {
-        return studentRepository.findStudentByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
+        return studentRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
     }
 
     public void deleteStudent(Long studentId) {

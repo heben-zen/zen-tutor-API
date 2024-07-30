@@ -1,63 +1,74 @@
 package com.heben.zen.registration;
 
+import com.heben.zen.registration.token.ConfirmationTokenService;
 import com.heben.zen.student.Student;
 import com.heben.zen.student.StudentService;
 import com.heben.zen.tutor.Tutor;
-import com.heben.zen.tutor.TutorRegistrationService;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import com.heben.zen.user.User;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-@Controller()
+import java.io.IOException;
+import java.util.List;
+
+@RestController()
 @RequestMapping("registration")
 public class RegistrationController {
-    @Value("${zen.tutor.frontend.url}")
-    private String websiteURL;
-    private final StudentService studentService;
-    private String studentPath = "/#/student/login?emailConfirmed=true";
-    private String tutorPath = "/#/tutor/login?emailConfirmed=true";
-    private final TutorRegistrationService tutorRegistrationService;
-    public RegistrationController(StudentService studentService, TutorRegistrationService tutorRegistrationService){
-        this.studentService = studentService;
-        this.tutorRegistrationService = tutorRegistrationService;
+    private final RegistrationService registrationService;
+    public RegistrationController(RegistrationService registrationService){
+        this.registrationService = registrationService;
     }
 
-    @GetMapping("confirm-student")
-    public String confirmStudentAccount(@RequestParam String token,  Model model) {
-        Student student;
-        try {
-            student = studentService.confirmRegistrationToken(token).getBody();
-        } catch (Exception e) {
-            model.addAttribute("message", e.getMessage());
-            return "error";
+    @PostMapping(value = "student", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE})
+    public ResponseEntity<Student> registerStudent(@RequestPart Student student, @RequestPart(required = false) MultipartFile profile_picture) {
+        if (profile_picture != null) {
+            try {
+                return registrationService.register(student, profile_picture);
+            } catch (IOException e) {
+                return ResponseEntity.badRequest().build();
+            }
         }
-        model.addAttribute("name", student.getName());
-        model.addAttribute("surname", student.getSurname());
-        model.addAttribute("success", true);
-        model.addAttribute("message", "Account confirmed successfully");
-        model.addAttribute("websiteURL", websiteURL);
-        model.addAttribute("path", studentPath);
-        return "confirm_account";
+        else return registrationService.register(student);
     }
 
-    @GetMapping("confirm-tutor")
-    public String confirmTutorAccount(@RequestParam String token,  Model model) {
-        Tutor tutor;
-        try {
-            tutor = tutorRegistrationService.confirmRegistrationToken(token).getBody();
-        } catch (Exception e) {
-            model.addAttribute("message", e.getMessage());
-            return "error";
+    @PostMapping(value = "tutor", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE})
+    public ResponseEntity<Tutor> registerTutor(@RequestPart Tutor tutor, @RequestPart(required=false) MultipartFile profile_picture, @RequestPart(value = "subjects", required = false) List<String> subjectsNames) {
+        if (profile_picture != null) {
+            try {
+                return registrationService.register(tutor, profile_picture, subjectsNames);
+            } catch (IOException e) {
+                return ResponseEntity.badRequest().build();
+            }
         }
-        model.addAttribute("name", tutor.getName());
-        model.addAttribute("surname", tutor.getSurname());
-        model.addAttribute("success", true);
-        model.addAttribute("message", "Account confirmed successfully");
-        model.addAttribute("websiteURL", websiteURL);
-        model.addAttribute("path", tutorPath);
-        return "confirm_account";
+        else return registrationService.register(tutor, subjectsNames);
+    }
+
+    @PutMapping(value = "tutor", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE})
+    public ResponseEntity<Tutor> upgradeToTutor(@RequestPart Tutor tutor, @RequestPart(required=false) MultipartFile profile_picture, @RequestPart(value = "subjects", required = false) List<String> subjectsNames) {
+        if (profile_picture != null) {
+            try {
+                return registrationService.register(tutor, profile_picture, subjectsNames);
+            } catch (IOException e) {
+                return ResponseEntity.badRequest().build();
+            }
+        }
+        else return registrationService.register(tutor, subjectsNames);
+    }
+
+    @GetMapping("resend-confirmation")
+    public ResponseEntity<String> resendConfirmationLink(@RequestParam String email) {
+        try {
+            registrationService.resendRegistrationToken(email);
+            return ResponseEntity.ok().body("Confirmation link sent to your email");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("confirm-account")
+    public ResponseEntity<User> confirmAccount(@RequestParam String token) {
+        return registrationService.confirmAccount(token);
     }
 }

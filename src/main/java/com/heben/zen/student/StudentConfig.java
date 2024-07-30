@@ -1,5 +1,6 @@
 package com.heben.zen.student;
 
+import com.heben.zen.user.UserRole;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +23,7 @@ public class StudentConfig {
                     "lucio@zentutor.ca",
                     LocalDate.of(1990, 10, 5),
                     bCryptPasswordEncoder.encode("password"),
-                    StudentRole.USER
+                    UserRole.STUDENT
             );
             Fred.setEnabled(true);
             repository.save(Fred);

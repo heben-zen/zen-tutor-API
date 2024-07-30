@@ -1,7 +1,7 @@
 package com.heben.zen.registration.token;
 
-import com.heben.zen.student.Student;
-import com.heben.zen.tutor.Tutor;
+import com.heben.zen.user.User;
+import com.heben.zen.user.UserRole;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
@@ -9,16 +9,6 @@ import java.time.LocalDateTime;
 @Entity
 public class ConfirmationToken {
     @Id
-    @SequenceGenerator(
-            name="user_sequence",
-            sequenceName = "user_sequence",
-            allocationSize = 1
-    )
-    @GeneratedValue(
-            strategy = GenerationType.SEQUENCE,
-            generator = "user_sequence"
-    )
-    private Long id;
     @Column(nullable = false)
     private String token;
     @Column(nullable = false)
@@ -26,28 +16,19 @@ public class ConfirmationToken {
     @Column(nullable = false)
     private  LocalDateTime expiresAt;
     private LocalDateTime confirmedAt;
-    @ManyToOne(fetch = FetchType.LAZY) // LAZY tells hibernate to only fetch when using the related entity
+    @ManyToOne(fetch = FetchType.EAGER) // LAZY tells hibernate to only fetch when using the related entity
     @JoinColumn(
-            name = "student_id"
+            name = "user_id"
     )
-    private Student student;
-    @ManyToOne(fetch = FetchType.LAZY) // LAZY tells hibernate to only fetch when using the related entity
-    @JoinColumn(
-            name = "tutor_id"
-    )
-    private Tutor tutor;
-    public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, Student student) {
-        this.token = token;
-        this.createdAt = createdAt;
-        this.expiresAt = expiresAt;
-        this.student = student;
-    }
+    private User user;
+    private UserRole tokenType;
 
-    public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, Tutor tutor) {
+    public ConfirmationToken(String token, LocalDateTime createdAt, LocalDateTime expiresAt, User user, UserRole tokenType) {
         this.token = token;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
-        this.tutor = tutor;
+        this.user = user;
+        this.tokenType = tokenType;
     }
 
     public ConfirmationToken() {
@@ -66,10 +47,10 @@ public class ConfirmationToken {
         return expiresAt;
     }
 
-    public Student getUser() {
-        return student;
+    public User getUser() {
+        return user;
     }
-    public Tutor getTutor() {
-        return tutor;
+    public UserRole getTokenType() {
+        return tokenType;
     }
 }

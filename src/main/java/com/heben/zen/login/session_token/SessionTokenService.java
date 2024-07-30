@@ -40,18 +40,22 @@ public class SessionTokenService {
         return sessionTokenRepository.isSessionTokenExpired(username, token);
     }
     public Optional<SessionToken> findTutorSessionToken(String username, String token){
-        Optional<Tutor> tutor = tutorRepository.findTutorByEmail(username);
+        Optional<Tutor> tutor = tutorRepository.findByEmail(username);
         if (tutor.isEmpty()) return Optional.empty();
         return sessionTokenRepository.findTutorSessionToken(tutor.get().getId(), token);
     }
 
     public Optional<SessionToken> findStudentSessionToken(String username, String token){
-        Optional<Student> student = studentRepository.findStudentByEmail(username);
+        Optional<Student> student = studentRepository.findByEmail(username);
         if (student.isEmpty()) return Optional.empty();
         return sessionTokenRepository.findStudentSessionToken(student.get().getId(), token);
     }
 
     public void deleteSessionToken(String username, String token) {
         sessionTokenRepository.deleteSessionToken(username, token);
+    }
+
+    public void deleteAllSessionTokensForUser(long id) {
+        sessionTokenRepository.deleteAllSessionTokensForUser(id);
     }
 }

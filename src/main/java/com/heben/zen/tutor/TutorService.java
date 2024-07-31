@@ -83,9 +83,7 @@ public class TutorService implements UserDetailsService {
         if (!exists) {
             throw new IllegalStateException("tutor with id " + tutorId + " does not exists");
         }
-        // Delete any confirmation tokens associated with this tutor
-        confirmationTokenService.deleteTokensByUserID(tutorId);
-        tutorRepository.deleteById(tutorId);
+        userService.deleteUser(tutorId); // This method deletes all associated tokens + user
     }
 
     public void updateTutor(Long tutorId, String name, String surname, String phone_number, String email, String password, UserRole userRole, Boolean locked, Boolean enabled, String bio, List<String> subjects) {
@@ -117,7 +115,7 @@ public class TutorService implements UserDetailsService {
         if (bio != null && bio.length() > 0 && !tutor.getBio().equals(bio)) {
             tutor.setBio(bio);
         }
-        if (subjects != null && !tutor.getSubjects().equals(subjects)) {
+        if (subjects != null) {
             List<Subject> newSubjects = subjectService.findSubjectsByNames(subjects);
             tutor.setSubjects(newSubjects);
         }

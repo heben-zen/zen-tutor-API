@@ -1,10 +1,5 @@
 package com.heben.zen.student;
 
-import com.heben.zen.email.EmailSender;
-import com.heben.zen.email.EmailService;
-import com.heben.zen.email.EmailValidator;
-import com.heben.zen.fileserver.Uploads;
-import com.heben.zen.login.session_token.SessionToken;
 import com.heben.zen.login.session_token.SessionTokenService;
 import com.heben.zen.registration.token.ConfirmationToken;
 import com.heben.zen.registration.token.ConfirmationTokenService;
@@ -30,24 +25,16 @@ public class StudentService implements UserDetailsService {
     private final StudentRepository studentRepository;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final ConfirmationTokenService confirmationTokenService;
-    private final EmailValidator emailValidator;
-    private final EmailSender emailSender;
-    private final EmailService emailService;
     private final SessionTokenService sessionTokenService;
-    private final Uploads uploads;
     private final UserRepository userRepository;
     private final UserService userService;
 
     @Autowired
-    public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, EmailValidator emailValidator, EmailSender emailSender, EmailService emailService, SessionTokenService sessionTokenService, Uploads uploads, UserRepository userRepository, UserService userService){
+    public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, SessionTokenService sessionTokenService, UserRepository userRepository, UserService userService){
         this.studentRepository = studentRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.confirmationTokenService = confirmationTokenService;
-        this.emailValidator = emailValidator;
-        this.emailSender = emailSender;
-        this.emailService = emailService;
         this.sessionTokenService = sessionTokenService;
-        this.uploads = uploads;
         this.userRepository = userRepository;
         this.userService = userService;
     }
@@ -146,7 +133,7 @@ public class StudentService implements UserDetailsService {
     }
 
     public boolean logInWithToken(String username, String token) throws IllegalAccessException {
-        SessionToken sessionToken = sessionTokenService.findStudentSessionToken(username, token)
+        sessionTokenService.findStudentSessionToken(username, token)
                 .orElseThrow(() -> new IllegalAccessException("Session token doesn't exist"));
         return true;
     }
@@ -158,6 +145,6 @@ public class StudentService implements UserDetailsService {
     public void deleteStudent(Long studentId) {
         boolean exists = studentRepository.existsById(studentId);
         if (!exists) throw new IllegalStateException("Student with id " + studentId + " does not exists");
-        studentRepository.deleteById(studentId);
+        userService.deleteUser(studentId); // This method will delete associated tokens + user
     }
 }

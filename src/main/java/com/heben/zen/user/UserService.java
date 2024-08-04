@@ -2,9 +2,11 @@ package com.heben.zen.user;
 
 import com.heben.zen.login.session_token.SessionTokenService;
 import com.heben.zen.registration.token.ConfirmationTokenService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import javax.persistence.EntityManager;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -48,4 +50,19 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
+    public ResponseEntity<User> getUser(Long id) {
+        return userRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    public ResponseEntity<User> getUser(String email) {
+        return userRepository.findByEmail(email)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    public ResponseEntity<List<User>> getUsers() {
+        return ResponseEntity.ok(userRepository.findAll());
+    }
 }

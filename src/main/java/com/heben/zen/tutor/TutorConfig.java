@@ -28,6 +28,7 @@ public class TutorConfig {
                     List.of(),
                     UserRole.TUTOR
             );
+            tutor1.setEnabled(true);
             repository.save(tutor1);
         };
     }

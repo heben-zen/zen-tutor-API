@@ -129,7 +129,7 @@ public class TutorService implements UserDetailsService {
 
     public ResponseEntity<String> updateProfilePicture(Long id, MultipartFile profile_picture) {
         Tutor tutor = tutorRepository.findById(id).orElseThrow(() -> new IllegalStateException("tutor with id " + id + " does not exist"));
-        String newFileName = String.format("%s-%s", tutor.getEmail(), profile_picture.getOriginalFilename());
+        String newFileName = "%s-%s".formatted(tutor.getEmail(), profile_picture.getOriginalFilename());
         tutor.setProfilePicture_name(newFileName);
         tutorRepository.save(tutor);
         try {

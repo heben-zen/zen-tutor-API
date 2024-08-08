@@ -5,20 +5,18 @@ import com.heben.zen.registration.token.ConfirmationTokenService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 
 @Service
 public class UserService {
     private final UserRepository userRepository;
     private final ConfirmationTokenService confirmationTokenService;
-    private final EntityManager entityManager;
     private final SessionTokenService sessionTokenService;
 
-    public UserService(UserRepository userRepository, ConfirmationTokenService confirmationTokenService, EntityManager entityManager, SessionTokenService sessionTokenService) {
+    public UserService(UserRepository userRepository, ConfirmationTokenService confirmationTokenService, SessionTokenService sessionTokenService) {
         this.userRepository = userRepository;
         this.confirmationTokenService = confirmationTokenService;
-        this.entityManager = entityManager;
         this.sessionTokenService = sessionTokenService;
     }
 
@@ -37,8 +35,7 @@ public class UserService {
         User user = userRepository.findById(id).orElseThrow(() -> new IllegalStateException("User with id " + id + " not found"));
         int rows_affected = userRepository.setIsTutor(id, 1, UserRole.TUTOR);
         if (rows_affected == 0) throw new IllegalStateException("Failed to upgrade user to tutor");
-        entityManager.refresh(user);
-        return user;
+        return userRepository.findById(id).orElseThrow(() -> new IllegalStateException("User with id " + id + " not found"));
     }
 
     public void deleteUser(Long id){

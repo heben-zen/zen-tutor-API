@@ -1,7 +1,7 @@
 package com.heben.zen.tutor.subject;
 
-import javax.persistence.*;
-import javax.persistence.GenerationType;
+import jakarta.persistence.*;
+import jakarta.persistence.GenerationType;
 
 @Entity
 @Table(uniqueConstraints = {

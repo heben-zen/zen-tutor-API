@@ -1,6 +1,6 @@
 package com.heben.zen.contact;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 public class ContactMessage {

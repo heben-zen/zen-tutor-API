@@ -7,7 +7,6 @@ import com.heben.zen.user.User;
 import com.heben.zen.user.UserRepository;
 import com.heben.zen.user.UserRole;
 import com.heben.zen.user.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -29,7 +28,6 @@ public class StudentService implements UserDetailsService {
     private final UserRepository userRepository;
     private final UserService userService;
 
-    @Autowired
     public StudentService(StudentRepository studentRepository, BCryptPasswordEncoder bCryptPasswordEncoder, ConfirmationTokenService confirmationTokenService, SessionTokenService sessionTokenService, UserRepository userRepository, UserService userService){
         this.studentRepository = studentRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
@@ -72,7 +70,7 @@ public class StudentService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return studentRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
+        return studentRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(USER_NOT_FOUND_MSG.formatted("us", email)));
     }
 
     public void updateStudent(Long studentId, String name, String surname, String phone_number, String email, String password, Boolean locked, Boolean enabled, String profilePicture_name){
@@ -139,7 +137,7 @@ public class StudentService implements UserDetailsService {
     }
 
     private Student getStudent(String email) {
-        return studentRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format(USER_NOT_FOUND_MSG, "us", email)));
+        return studentRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(USER_NOT_FOUND_MSG.formatted("us", email)));
     }
 
     public void deleteStudent(Long studentId) {

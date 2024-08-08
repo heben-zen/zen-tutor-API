@@ -1,6 +1,6 @@
 package com.heben.zen.login.session_token;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -17,9 +17,9 @@ public class SessionToken {
     )
     @Column(name = "id", nullable = false)
     private Long id;
-    @Column(name = "tutor_id", nullable = true)
+    @Column(name = "tutor_id")
     private final Long tutor_id;
-    @Column(name = "student_id", nullable = true)
+    @Column(name = "student_id")
     private final Long student_id;
     private final String token;
     private Date expiryDate;

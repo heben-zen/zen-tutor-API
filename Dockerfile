@@ -1,4 +1,4 @@
-FROM openjdk:11.0.15-jdk-bullseye
+FROM openjdk:17-jdk-slim
 
 WORKDIR /app
 

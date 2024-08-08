@@ -3,16 +3,19 @@ package com.heben.zen.security.config;
 import com.heben.zen.student.StudentService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+public class WebSecurityConfig{
 
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final StudentService studentService;
@@ -22,24 +25,32 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         this.studentService = studentService;
     }
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        // super.configure(http);
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf().disable()
-                .authorizeRequests()
-                    .antMatchers("/tutors/**", "/students/**", "/uploads/**", "/contact/**", "/registration/**", "/subjects/**", "/users/**", "/js/**", "/css/**")
-                    .permitAll()
-                .anyRequest()
-                .authenticated().and()
-                .formLogin();
+                .csrf(csrf -> csrf.disable())
+                        .authorizeHttpRequests((requests) -> requests
+                                .requestMatchers("/tutors/**").permitAll()
+                                .requestMatchers("/students/**").permitAll()
+                                .requestMatchers("/uploads/**").permitAll()
+                                .requestMatchers("/contact/**").permitAll()
+                                .requestMatchers("/registration/**").permitAll()
+                                .requestMatchers("/subjects/**").permitAll()
+                                .requestMatchers("/users/**").permitAll()
+                                .requestMatchers("/js/**").permitAll()
+                                .requestMatchers("/css/**").permitAll()
+                                .anyRequest()
+                                .authenticated())
+                        .formLogin(withDefaults());
+        return http.build();
     }
 
-    @Override
-    protected void configure(AuthenticationManagerBuilder auth) {
-        //super.configure(auth);
+    @Bean
+    public AuthenticationManager authManager(HttpSecurity http) throws Exception {
         // TODO: Add exception?
+        AuthenticationManagerBuilder auth = http.getSharedObject(AuthenticationManagerBuilder.class);
         auth.authenticationProvider(daoAuthenticationProvider());
+        return auth.build();
     }
 
     @Bean
@@ -49,4 +60,5 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         provider.setUserDetailsService(studentService);
         return provider;
     }
+
 }

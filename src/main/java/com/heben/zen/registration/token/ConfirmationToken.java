@@ -3,7 +3,7 @@ package com.heben.zen.registration.token;
 import com.heben.zen.user.User;
 import com.heben.zen.user.UserRole;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity

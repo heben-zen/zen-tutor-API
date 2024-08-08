@@ -62,7 +62,7 @@ public class StudentController {
 //    }
 
     @DeleteMapping(path = "{studentId}")
-    public void deleteUser(@PathVariable("studentId") Long studentId) {
+    public void deleteUser(@PathVariable Long studentId) {
         studentService.deleteStudent(studentId);
     }
 

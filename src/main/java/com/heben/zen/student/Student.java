@@ -1,7 +1,7 @@
 package com.heben.zen.student;
 import com.heben.zen.user.User;
 import com.heben.zen.user.UserRole;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDate;
 
 // Tutor Entity

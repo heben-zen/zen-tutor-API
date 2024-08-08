@@ -54,13 +54,13 @@ public class TutorController implements LogInController{
 
 
     @DeleteMapping(path = "{tutorId}")
-    public void deleteTutor(@PathVariable("tutorId") Long tutorId){
+    public void deleteTutor(@PathVariable Long tutorId){
         tutorService.deleteTutor(tutorId);
     }
 
     @PutMapping(path = "{tutorId}")
     public void updateTutor(
-            @PathVariable("tutorId") Long tutorId,
+            @PathVariable Long tutorId,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String surname,
             @RequestParam(required = false) String phone_number,

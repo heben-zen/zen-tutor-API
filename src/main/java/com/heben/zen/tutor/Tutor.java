@@ -3,7 +3,7 @@ package com.heben.zen.tutor;
 import com.heben.zen.tutor.subject.Subject;
 import com.heben.zen.user.User;
 import com.heben.zen.user.UserRole;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.List;
 

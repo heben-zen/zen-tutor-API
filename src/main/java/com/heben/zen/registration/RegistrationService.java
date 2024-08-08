@@ -64,7 +64,7 @@ public class RegistrationService{
 
     public ResponseEntity<Student> register(Student student, MultipartFile profile_picture) throws IOException{
         // Get the original file name
-        String newFileName = String.format("%s-%s", student.getEmail(), profile_picture.getOriginalFilename());
+        String newFileName = "%s-%s".formatted(student.getEmail(), profile_picture.getOriginalFilename());
         student.setProfilePicture_name(newFileName);
         try {
             this.register(student);
@@ -97,7 +97,7 @@ public class RegistrationService{
 
     public ResponseEntity<Tutor> register(Tutor tutor, MultipartFile profile_picture, List<String> subjectNames) throws IOException {
         // Get the original file name
-        String newFileName = String.format("%s-%s",tutor.getEmail(), profile_picture.getOriginalFilename());
+        String newFileName = "%s-%s".formatted(tutor.getEmail(), profile_picture.getOriginalFilename());
         tutor.setProfilePicture_name(newFileName);
         try {
             this.register(tutor, subjectNames);
@@ -127,7 +127,7 @@ public class RegistrationService{
         // Delete old token
         confirmationTokenService.deleteToken(oldConfirmationToken.getToken());
         sendRegistrationConfirmationEmail(user, newConfirmationToken);
-        return ResponseEntity.ok().body(String.format("Confirmation link sent to %s", email));
+        return ResponseEntity.ok().body("Confirmation link sent to %s".formatted(email));
     }
 
     private boolean sendRegistrationConfirmationEmail(User user, ConfirmationToken token){
@@ -147,7 +147,7 @@ public class RegistrationService{
     private String generateConfirmationLink(ConfirmationToken token){
         String homeURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         String confirmationLinkPath = token.getTokenType() == UserRole.STUDENT ? studentConfirmationLinkPath : tutorConfirmationLinkPath;
-        return String.format("%s%s?token=%s", websiteURL, confirmationLinkPath, token.getToken());
+        return "%s%s?token=%s".formatted(websiteURL, confirmationLinkPath, token.getToken());
     }
 
     public ResponseEntity<User> confirmAccount(String token){

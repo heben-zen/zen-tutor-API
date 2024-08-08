@@ -10,7 +10,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 @Service
 @RestController()
@@ -24,12 +23,12 @@ public class Uploads {
 //        String new_name = String.format("%s-%s", LocalDateTime.now().toString() + originalFileName);
         String uploadFolder = "uploads";
         // Create the directory if it doesn't exist
-        Path uploadPath = Paths.get(System.getProperty("user.dir"), uploadFolder);
+        Path uploadPath = Path.of(System.getProperty("user.dir"), uploadFolder);
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
         // Define the path of the file
-        Path filePath = Paths.get(uploadPath.toString(), filename);
+        Path filePath = Path.of(uploadPath.toString(), filename);
 
         // Save the file to the file system
         Files.write(filePath, profile_picture.getBytes());
@@ -38,7 +37,7 @@ public class Uploads {
 
     public void deleteProfilePicture(String filename) throws IOException {
         String uploadDir = System.getProperty("user.dir") + "/uploads/";
-        Path filePath = Paths.get(uploadDir, filename);
+        Path filePath = Path.of(uploadDir, filename);
         Files.deleteIfExists(filePath);
     }
 

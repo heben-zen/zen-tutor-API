@@ -17,10 +17,10 @@ public class StudentConfig {
         final BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
         return args -> {
             Student Fred = new Student(
-                    "Fred",
-                    "Dom",
-                    "9025492709",
-                    "lucio@zentutor.ca",
+                    "John",
+                    "Doe",
+                    "1234567890",
+                    "mail@example.com",
                     LocalDate.of(1990, 10, 5),
                     bCryptPasswordEncoder.encode("password"),
                     UserRole.STUDENT

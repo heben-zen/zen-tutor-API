@@ -18,10 +18,10 @@ public class TutorConfig {
     CommandLineRunner addingTutors(TutorRepository repository) {
         return args -> {
             Tutor tutor1 = new Tutor(
-                    "John",
-                    "Doe",
+                    "Richard",
+                    "Smith",
                     "12412412421",
-                    "das@mail.com",
+                    "mail2@example.com",
                     bCryptPasswordEncoder.encode("password"),
                     LocalDate.of(1990, 10, 5),
                     "I am a math tutor",

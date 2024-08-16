@@ -1,0 +1,112 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="domin (generated)" id="1723813113172-1">
+        <createTable tableName="confirmation_token">
+            <column name="token_type" type="SMALLINT"/>
+            <column name="confirmed_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="created_at" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT"/>
+            <column name="token" type="VARCHAR(255)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="confirmation_token_pkey"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-2">
+        <createTable tableName="zen_user">
+            <column name="birth_date" type="date"/>
+            <column name="enabled" type="BOOLEAN"/>
+            <column name="is_tutor" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked" type="BOOLEAN"/>
+            <column name="creation_date" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="zen_user_pkey"/>
+            </column>
+            <column name="last_update" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="bio" type="VARCHAR(255)"/>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="password" type="VARCHAR(255)"/>
+            <column name="phone_number" type="VARCHAR(255)"/>
+            <column name="profile_picture_name" type="VARCHAR(255)"/>
+            <column name="surname" type="VARCHAR(255)"/>
+            <column name="user_role" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-3">
+        <createTable tableName="subject">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="subject_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-4">
+        <createTable tableName="zen_user_subjects">
+            <column name="subjects_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tutor_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-5">
+        <addUniqueConstraint columnNames="email" constraintName="email_unique" tableName="zen_user"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-6">
+        <addUniqueConstraint columnNames="name" constraintName="subject_name_unique" tableName="subject"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-7">
+        <addUniqueConstraint columnNames="subjects_id" constraintName="zen_user_subjects_subjects_id_key" tableName="zen_user_subjects"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-8">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="contactmsg_sequence" startValue="1"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-9">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="session_token_sequence" startValue="1"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-10">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="subject_sequence" startValue="1"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-11">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="user_sequence" startValue="1"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-12">
+        <createTable tableName="contact_message">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="contact_message_pkey"/>
+            </column>
+            <column name="company" type="VARCHAR(255)"/>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="message" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-13">
+        <createTable tableName="session_token">
+            <column name="expiry_date" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="session_token_pkey"/>
+            </column>
+            <column name="student_id" type="BIGINT"/>
+            <column name="tutor_id" type="BIGINT"/>
+            <column name="token" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-14">
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="confirmation_token" constraintName="fkjmckqd1f0yh9gg1dg54a3wy3o" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="zen_user" validate="true"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-15">
+        <addForeignKeyConstraint baseColumnNames="subjects_id" baseTableName="zen_user_subjects" constraintName="fkjuf4p71n76jwi5acnkvb3slf9" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="subject" validate="true"/>
+    </changeSet>
+    <changeSet author="domin (generated)" id="1723813113172-16">
+        <addForeignKeyConstraint baseColumnNames="tutor_id" baseTableName="zen_user_subjects" constraintName="fkqm6wv6ch5twkdwwkds457auwk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="zen_user" validate="true"/>
+    </changeSet>
+</databaseChangeLog>

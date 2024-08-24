@@ -39,6 +39,7 @@ public class WebSecurityConfig{
                                 .requestMatchers("/users/**").permitAll()
                                 .requestMatchers("/js/**").permitAll()
                                 .requestMatchers("/css/**").permitAll()
+                                .requestMatchers("/actuator/**").permitAll()
                                 .anyRequest()
                                 .authenticated())
                         .formLogin(withDefaults());

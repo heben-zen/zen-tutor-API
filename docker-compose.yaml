@@ -16,7 +16,7 @@ services:
 
   api:
     container_name: api
-    image: fredude/zen-api:0.3.9d
+    image: fredude/zen-api:0.4.0d
     restart: always
     depends_on:
       - postgres-db
@@ -37,7 +37,11 @@ services:
       - SPRING_JPA_PROPERTIES_HIBERNATE_JDBC_LOB_NON_CONTEXTUAL_CREATION=true
       - SPRING_DATASOURCE_HIKARI_CONNECTION-TIMEOUT=20000
       - SPRING_DATASOURCE_HIKARI_MAXIMUM-POOL-SIZE=5
+      - SPRING_LIQUIBASE_ENABLED=false
+      - SPRING_LIQUIBASE_CHANGE_LOG=classpath:/db/changelog/db.changelog-master.yaml
       - SERVER_ERROR_INCLUDE-MESSAGE=always
+      - SERVER_SERVLET_CONTEXT-PATH=/api/v1
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health
       - SPRING_MAIL_HOST=172.19.0.4
       - SPRING_MAIL_PORT=1025
       - SPRING_MAIL_USERNAME=hello

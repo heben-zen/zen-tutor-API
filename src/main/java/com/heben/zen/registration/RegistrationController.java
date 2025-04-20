@@ -22,7 +22,7 @@ public class RegistrationController {
     }
 
     @PostMapping(value = "student", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE})
-    public ResponseEntity<Student> registerStudent(@RequestPart Student student, @RequestPart(required = false) MultipartFile profile_picture) {
+    public ResponseEntity<Student> registerStudent(@RequestPart(required = false) Student student, @RequestPart(required = false) MultipartFile profile_picture) {
         if (profile_picture != null) {
             try {
                 return registrationService.register(student, profile_picture);
